@@ -1,8 +1,10 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { PROFILE } from '../../data/portfolioData';
 import {
   ASCII_RAMP,
   PARTICLE_COUNT,
   buildCameraShape,
+  buildGithubShape,
   buildGreninjaShape,
   buildHiShape,
   buildLiverpoolShape,
@@ -12,6 +14,9 @@ import {
 const INTEREST_META = {
   hi: {
     caption: '( hi )',
+  },
+  building: {
+    caption: '( github · @Siddharth29107 )',
   },
   football: {
     caption: "( l.f.c. · you'll never walk alone )",
@@ -176,6 +181,7 @@ export const AsciiInterests = forwardRef(function AsciiInterests({ theme }, ref)
     if (!shapesCacheRef.current) {
       shapesCacheRef.current = {
         hi: buildHiShape(),
+        building: buildGithubShape(),
         football: buildLiverpoolShape(),
         music: buildVinylShape(),
         pokemon: buildGreninjaShape(),
@@ -313,6 +319,16 @@ export const AsciiInterests = forwardRef(function AsciiInterests({ theme }, ref)
           } else if (shapeKey === 'football' && !isSpecial) {
             // Subtle proud wing lift breath on the Liver Bird
             fy = Math.sin(t * 2.2 + Math.abs(src.nx) * 2.5) * 2.2;
+          } else if (shapeKey === 'building' && src.isTentacle) {
+            // Gentle playful wave along Octocat's left tentacle tail
+            const distFromBody = Math.max(0, -src.nx - 0.24);
+            fy = Math.sin(t * 3.8 + src.nx * 5.8) * (7.2 * distFromBody + 1.8);
+            fx = Math.cos(t * 3.1 + src.ny * 4.2) * 1.6;
+          } else if (shapeKey === 'building' && isSpecial) {
+            // Twinkling commit spark beside Octocat
+            const twinkle = Math.sin(t * 5.5 + p.seed * 0.15) * 0.5 + 0.5;
+            fy = Math.sin(t * 2.6 + p.seed) * 2.4;
+            density = 0.48 + twinkle * 0.52;
           }
 
           tx = cx + src.nx * radiusScale * 1.06 + (prefersReduced ? 0 : breatheX + fx);
@@ -448,19 +464,42 @@ export const AsciiInterests = forwardRef(function AsciiInterests({ theme }, ref)
 
   return (
     <div className="interests-layout">
-      {/* Left Column: Clean editorial prose + only "( back to hi )" when locked */}
+      {/* Left Column: Equal-size editorial prose (builder first -> interests) + "( back to hi )" when locked */}
       <div className="interests-copy">
         <p className="interests-prose">
-          I&apos;m Siddharth, I like to watch {wordBtn('football', 'football')}, listen to some{' '}
-          {wordBtn('music', 'music')} when I&apos;m working, play a bit of{' '}
-          {wordBtn('pokemon', 'pokemon')} here and there and indulge in{' '}
-          {wordBtn('movies', 'movies')} in my free time.
+          I&apos;m Siddharth, I&apos;m usually{' '}
+          <a
+            href={PROFILE.socials.github.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`interest-word interest-word--link ${displayedShape === 'building' ? 'interest-word--active' : ''}`}
+            onMouseEnter={() => handleWordEnter('building')}
+            onMouseLeave={handleWordLeave}
+            onFocus={() => handleWordEnter('building')}
+            onBlur={handleWordLeave}
+            onClick={() => {
+              if (leaveTimerRef.current) {
+                window.clearTimeout(leaveTimerRef.current);
+                leaveTimerRef.current = null;
+              }
+              setHoveredShape(null);
+              setLockedShape('building');
+            }}
+          >
+            building things
+            <span className="interest-word__arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>{' '}
+          for the web, obsessing over how an interface feels, or tinkering with an idea just to
+          see if I can make it work.
         </p>
 
-        <p className="interests-bridge">
-          When I&apos;m not doing any of that, I&apos;m usually building things for the web,
-          obsessing over how an interface feels, or tinkering with an idea just to see if I can
-          make it work.
+        <p className="interests-prose">
+          When I&apos;m not doing any of that, I like to watch {wordBtn('football', 'football')},
+          listen to some {wordBtn('music', 'music')} when I&apos;m working, play a bit of{' '}
+          {wordBtn('pokemon', 'pokemon')} here and there and indulge in{' '}
+          {wordBtn('movies', 'movies')} in my free time.
         </p>
 
         {lockedShape !== 'hi' && (

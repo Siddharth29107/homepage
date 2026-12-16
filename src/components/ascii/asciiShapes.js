@@ -118,6 +118,118 @@ export function buildHiShape() {
 }
 
 /* ==========================================================================
+   1B. BUILDING THINGS — Iconic GitHub Octocat Silhouette + Waving Tentacle + Code Glints
+   ========================================================================== */
+export function buildGithubShape() {
+  const bodyPoints = sampleOffscreenCanvas(
+    (ctx, S) => {
+      const u = S / 100;
+
+      // Rich top-to-bottom 3D sculptural shading so ASCII glyphs show volume
+      const bodyGrad = ctx.createLinearGradient(0, 14 * u, 0, 88 * u);
+      bodyGrad.addColorStop(0, '#c8c8c8');
+      bodyGrad.addColorStop(0.45, '#f2f2f2');
+      bodyGrad.addColorStop(1, '#dcdcdc');
+
+      // --- 1. Iconic Pointed Cat Ears (angled cleanly outward like Octocat) ---
+      ctx.fillStyle = '#e8e8e8';
+      // Left ear
+      ctx.beginPath();
+      ctx.moveTo(31 * u, 33 * u);
+      ctx.quadraticCurveTo(25 * u, 21 * u, 29 * u, 13 * u);
+      ctx.quadraticCurveTo(38 * u, 15 * u, 44 * u, 24 * u);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right ear
+      ctx.beginPath();
+      ctx.moveTo(73 * u, 33 * u);
+      ctx.quadraticCurveTo(79 * u, 21 * u, 75 * u, 13 * u);
+      ctx.quadraticCurveTo(66 * u, 15 * u, 60 * u, 24 * u);
+      ctx.closePath();
+      ctx.fill();
+
+      // --- 2. Broad Rounded Octocat Head ---
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(52 * u, 41 * u, 24.5 * u, 19.5 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle darker inner crown/face plane for lush ASCII glyph gradation
+      ctx.fillStyle = '#9a9a9a';
+      ctx.beginPath();
+      ctx.ellipse(52 * u, 40 * u, 15.5 * u, 11.5 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bright crisp cheek highlights so the silhouette edges pop sharply
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.6 * u;
+      ctx.beginPath();
+      ctx.arc(52 * u, 41 * u, 21.5 * u, 0.25, Math.PI - 0.25);
+      ctx.stroke();
+
+      // --- 3. Sweeping Octocat Torso & Twin Base Legs ---
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(41 * u, 57 * u);
+      ctx.quadraticCurveTo(37 * u, 68 * u, 37 * u, 85 * u);
+      ctx.lineTo(47 * u, 85 * u);
+      ctx.quadraticCurveTo(49 * u, 75 * u, 52 * u, 75 * u);
+      ctx.quadraticCurveTo(55 * u, 75 * u, 57 * u, 85 * u);
+      ctx.lineTo(67 * u, 85 * u);
+      ctx.quadraticCurveTo(67 * u, 68 * u, 63 * u, 57 * u);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle vertical torso shading
+      ctx.fillStyle = '#a8a8a8';
+      ctx.beginPath();
+      ctx.ellipse(52 * u, 66 * u, 7 * u, 6.5 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- 4. Signature Waving Left Tentacle Tail (animated live in 60fps!) ---
+      ctx.strokeStyle = '#f6f6f6';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 5.8 * u;
+      ctx.beginPath();
+      ctx.moveTo(39 * u, 75 * u);
+      ctx.bezierCurveTo(28 * u, 79 * u, 24 * u, 71 * u, 18 * u, 66 * u);
+      ctx.quadraticCurveTo(14 * u, 63 * u, 11 * u, 66 * u);
+      ctx.stroke();
+
+      // --- 5. Subtle Pulsing Commit / Code Glint Sparks (top-right, special highlight) ---
+      ctx.fillStyle = '#ffb420';
+      // Crisp 4-point spark star
+      ctx.beginPath();
+      ctx.moveTo(85 * u, 18 * u);
+      ctx.lineTo(87 * u, 23 * u);
+      ctx.lineTo(92 * u, 25 * u);
+      ctx.lineTo(87 * u, 27 * u);
+      ctx.lineTo(85 * u, 32 * u);
+      ctx.lineTo(83 * u, 27 * u);
+      ctx.lineTo(78 * u, 25 * u);
+      ctx.lineTo(83 * u, 23 * u);
+      ctx.closePath();
+      ctx.fill();
+
+      // Secondary tiny commit dot
+      ctx.beginPath();
+      ctx.arc(87 * u, 39 * u, 2.3 * u, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    54,
+    34
+  );
+
+  // Tag left tentacle points so they gently wave like a live Octocat tail!
+  return bodyPoints.map((pt) => {
+    const isTentacle = pt.nx < -0.24 && pt.ny > 0.16 && pt.ny < 0.72;
+    return isTentacle ? { ...pt, isTentacle: true } : pt;
+  });
+}
+
+/* ==========================================================================
    2. FOOTBALL — Iconic Liverpool FC Liver Bird Crest ("You'll Never Walk Alone")
    ========================================================================== */
 export function buildLiverpoolShape() {

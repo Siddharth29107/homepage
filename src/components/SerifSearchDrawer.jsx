@@ -69,9 +69,10 @@ export function SerifSearchDrawer({
   // Extra searchable entries that appear cleanly as minimal headings only when the user types a query
   const searchableExtras = useMemo(() => {
     const interestItems = [
+      { key: 'building', title: 'Building · GitHub Octocat', kw: 'building things github octocat code web' },
       { key: 'football', title: 'Football · Liverpool FC', kw: 'football liverpool lfc ynwa soccer' },
       { key: 'music', title: 'Music · Vinyl ASCII', kw: 'music vinyl disc record' },
-      { key: 'pokemon', title: 'Pokemon · Charizard', kw: 'pokemon charizard greninja game' },
+      { key: 'pokemon', title: 'Pokemon · Greninja', kw: 'pokemon greninja water shuriken game' },
       { key: 'movies', title: 'Movies · Camera ASCII', kw: 'movies film camera cinema' },
     ].map((item) => ({
       id: `int-${item.key}`,

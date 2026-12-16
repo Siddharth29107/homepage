@@ -61,8 +61,8 @@ export const SECTIONS = [
   {
     id: 'interests',
     title: 'About me',
-    subtitle: 'Interactive ASCII art — football, music, pokemon & movies',
-    keywords: ['about', 'me', 'siddharth', 'interests', 'ascii', 'football', 'music', 'vinyl', 'pokemon', 'greninja', 'movies', 'camera', 'hi'],
+    subtitle: 'Interactive ASCII art — building things, football, music, pokemon & movies',
+    keywords: ['about', 'me', 'siddharth', 'interests', 'ascii', 'building', 'github', 'octocat', 'football', 'music', 'vinyl', 'pokemon', 'greninja', 'movies', 'camera', 'hi'],
   },
   {
     id: 'built',

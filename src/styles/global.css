@@ -1619,21 +1619,27 @@ section[id] {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(1.7rem, 1.3rem + 1.55vw, 2.55rem);
-  line-height: 1.34;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.38rem, 1.08rem + 1.05vw, 1.95rem);
+  line-height: 1.38;
+  letter-spacing: -0.014em;
   color: var(--ink);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
-.interests-bridge {
-  margin: 0;
-  max-width: 46ch;
+.interest-word__arrow {
+  display: inline-block;
+  margin-left: 0.12em;
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: var(--text-base);
-  line-height: 1.68;
-  color: var(--ink-secondary);
+  font-style: normal;
+  font-size: 0.58em;
+  vertical-align: 0.24em;
+  opacity: 0.78;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.interest-word--link:hover .interest-word__arrow {
+  transform: translate(2px, -2px);
+  opacity: 1;
 }
 
 .interest-word {
