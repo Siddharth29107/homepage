@@ -1,0 +1,178 @@
+/* ==========================================================================
+   DESIGN TOKENS — Archival Cream / Pitch Ink / True Periwinkle Lavender (#D3D3FF)
+   - Light mode: Warm archival bone-cream paper (#f3efe5), pitch-black ink,
+                 true cool periwinkle lavender (#D3D3FF & accessible deep periwinkle)
+   - Dark mode:  Deep midnight obsidian ink, warm archival cream text,
+                 luminous #D3D3FF pastel lavender accents
+   - Alpha hairlines only (no heavy boxed borders)
+   - All gradients interpolate strictly `in oklch`
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid Editorial Scale */
+  --text-micro: 0.6875rem; /* 11px ultra-tracked editorial labels */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.95rem);
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+  --text-xl: clamp(1.4rem, 1.2rem + 0.75vw, 1.85rem);
+  --text-2xl: clamp(2.15rem, 1.65rem + 2.2vw, 3.6rem);
+  --text-poster: clamp(3.1rem, 1.8rem + 6.9vw, 7.6rem);
+
+  /* Layout & Spacing Rhythm */
+  --wrap-max: 76rem; /* 1216px wide editorial canvas */
+  --gutter: clamp(1.25rem, 4.2vw, 3.25rem);
+  --header-h: 4.75rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --space-8: 5.5rem;
+  --space-9: 8rem;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.35rem;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --dur-fast: 180ms;
+  --dur-med: 340ms;
+  --dur-theme: 560ms;
+  --dur-blur-swap: 280ms;
+
+  /* ---- LIGHT MODE (Archival Bone-Cream + Pitch Ink + Cool Lavender #D3D3FF) ---- */
+  --bg: oklch(0.949 0.014 86); /* Exact warm cream paper (#f3efe5) */
+  --bg-tonal: oklch(0.922 0.015 86 / 0.68);
+  --bg-tonal-hover: oklch(0.91 0.024 280 / 0.42);
+  --bg-drawer: oklch(0.954 0.013 85 / 0.96);
+  --bg-header: oklch(0.949 0.014 86 / 0.78);
+  --scrim: oklch(0.11 0.018 280 / 0.42);
+
+  --ink: oklch(0.115 0.006 40); /* Pure editorial pitch black (#090808) */
+  --ink-secondary: oklch(0.32 0.014 275);
+  --ink-muted: oklch(0.45 0.016 276); /* >= 5.6:1 contrast on cream */
+
+  /* True Cool Periwinkle Lavender (#D3D3FF = oklch(0.875 0.068 282), zero pink/magenta) */
+  --lavender-pastel: #d3d3ff;
+  --orchid: oklch(0.48 0.175 276); /* Accessible royal periwinkle-lavender (>= 5.4:1 on cream) */
+  --orchid-bright: oklch(0.62 0.185 278); /* Vivid cool periwinkle lavender */
+  --orchid-halo: oklch(0.76 0.135 280); /* Luminous #B0B0FF / #D3D3FF kinetic blur behind "builder." */
+  --orchid-soft: oklch(0.875 0.068 282 / 0.52); /* True soft #D3D3FF wash */
+  --orchid-glow: oklch(0.76 0.135 280 / 0.56);
+  --on-orchid: oklch(0.985 0.006 280);
+
+  /* Subtle Alpha Hairlines (NEVER heavy solid borders) */
+  --alpha-grid: oklch(0.115 0.006 40 / 0.075);
+  --alpha-hairline: oklch(0.115 0.006 40 / 0.11);
+  --alpha-hairline-strong: oklch(0.115 0.006 40 / 0.24);
+  --alpha-orchid: oklch(0.56 0.17 278 / 0.42);
+
+  /* Strict `in oklch` Gradients (Cool Twilight Lavender Sunset — zero pink!) */
+  --grad-sunset-bar: linear-gradient(
+    to right in oklch,
+    oklch(0.875 0.068 282),
+    oklch(0.68 0.165 278),
+    oklch(0.48 0.175 274)
+  );
+  --grad-sunset-horizon: linear-gradient(
+    180deg in oklch,
+    oklch(0.949 0.014 86 / 0) 0%,
+    oklch(0.875 0.068 282 / 0.55) 30%,
+    oklch(0.74 0.14 278 / 0.40) 52%,
+    oklch(0.36 0.11 276 / 0.26) 76%,
+    oklch(0.949 0.014 86 / 0) 100%
+  );
+  --grad-koko-spotlight: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%) in oklch,
+    oklch(0.875 0.068 282 / 0.55),
+    oklch(0.75 0.12 278 / 0.14) 45%,
+    oklch(0.949 0.014 86 / 0) 75%
+  );
+
+  /* Contact curve SVG stop tokens */
+  --curve-start: oklch(0.62 0.185 278);
+  --curve-mid: oklch(0.82 0.095 282);
+  --curve-end: oklch(0.48 0.175 276);
+
+  --grain-opacity: 0.055;
+  --sunset-progress: 0;
+  color-scheme: light;
+}
+
+/* ---- DARK MODE (Midnight Obsidian Ink + Archival Cream + Luminous #D3D3FF Lavender) ---- */
+[data-theme='dark'] {
+  --bg: oklch(0.125 0.016 278); /* Deep midnight obsidian harmonized with cool lavender */
+  --bg-tonal: oklch(0.175 0.02 278 / 0.74);
+  --bg-tonal-hover: oklch(0.215 0.028 278 / 0.88);
+  --bg-drawer: oklch(0.135 0.018 278 / 0.96);
+  --bg-header: oklch(0.125 0.016 278 / 0.82);
+  --scrim: oklch(0.05 0.014 278 / 0.72);
+
+  --ink: oklch(0.949 0.014 86); /* Warm archival cream text */
+  --ink-secondary: oklch(0.84 0.016 276);
+  --ink-muted: oklch(0.72 0.022 278); /* >= 7.6:1 contrast on obsidian */
+
+  /* True #D3D3FF luminous lavender on dark obsidian (>= 11:1 contrast!) */
+  --orchid: oklch(0.84 0.088 280);
+  --orchid-bright: oklch(0.875 0.068 282); /* Exact #D3D3FF */
+  --orchid-halo: oklch(0.78 0.135 280);
+  --orchid-soft: oklch(0.875 0.068 282 / 0.16);
+  --orchid-glow: oklch(0.82 0.115 280 / 0.54);
+  --on-orchid: oklch(0.125 0.016 278);
+
+  /* Alpha Hairlines */
+  --alpha-grid: oklch(0.949 0.014 86 / 0.065);
+  --alpha-hairline: oklch(0.949 0.014 86 / 0.11);
+  --alpha-hairline-strong: oklch(0.949 0.014 86 / 0.26);
+  --alpha-orchid: oklch(0.875 0.068 282 / 0.44);
+
+  /* Strict `in oklch` Gradients in Dark Mode */
+  --grad-sunset-bar: linear-gradient(
+    to right in oklch,
+    oklch(0.875 0.068 282),
+    oklch(0.74 0.145 278),
+    oklch(0.58 0.16 274)
+  );
+  --grad-sunset-horizon: linear-gradient(
+    180deg in oklch,
+    oklch(0.125 0.016 278 / 0) 0%,
+    oklch(0.28 0.085 278 / 0.52) 30%,
+    oklch(0.68 0.145 280 / 0.36) 52%,
+    oklch(0.875 0.068 282 / 0.20) 76%,
+    oklch(0.125 0.016 278 / 0) 100%
+  );
+  --grad-koko-spotlight: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%) in oklch,
+    oklch(0.875 0.068 282 / 0.22),
+    oklch(0.68 0.13 278 / 0.08) 45%,
+    oklch(0.125 0.016 278 / 0) 75%
+  );
+
+  --curve-start: oklch(0.875 0.068 282);
+  --curve-mid: oklch(0.76 0.13 278);
+  --curve-end: oklch(0.84 0.088 280);
+
+  --grain-opacity: 0.075;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-med: 0.01ms;
+    --dur-theme: 120ms;
+    --dur-blur-swap: 0.01ms;
+  }
+}
