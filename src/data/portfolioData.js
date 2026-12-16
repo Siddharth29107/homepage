@@ -11,12 +11,11 @@ export const PROFILE = {
   accentWord: 'developer.',
   age: 19,
   role: 'Computer Science & Engineering Student',
-  metaLines: ['19 · CSE STUDENT', 'BUILDING PROJECTS'],
+  metaLines: ['19 · CSE STUDENT', 'SOFTWARE & INTERFACES'],
   email: 'kaushalsiddharth36@gmail.com',
-  // Replace with your real phone number whenever you are ready to publish it publicly
-  phoneDisplay: '+91 98XXX XXXXX',
-  phoneHref: '+910000000000',
-  phoneIsPlaceholder: true,
+  phoneDisplay: '+91 84488 27334',
+  phoneHref: '+918448827334',
+  phoneIsPlaceholder: false,
   socials: {
     github: {
       label: 'GitHub',

@@ -1321,6 +1321,8 @@ section[id] {
 .hero__right-meta {
   text-align: right;
   align-items: flex-end;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
 }
 
 .hero__dash {
@@ -1622,6 +1624,16 @@ section[id] {
   letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: balance;
+}
+
+.interests-bridge {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 1.68;
+  color: var(--ink-secondary);
 }
 
 .interest-word {

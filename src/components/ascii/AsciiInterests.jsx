@@ -452,9 +452,15 @@ export const AsciiInterests = forwardRef(function AsciiInterests({ theme }, ref)
       <div className="interests-copy">
         <p className="interests-prose">
           I&apos;m Siddharth, I like to watch {wordBtn('football', 'football')}, listen to some{' '}
-          {wordBtn('music', 'music')} when im working, play a bit of{' '}
+          {wordBtn('music', 'music')} when I&apos;m working, play a bit of{' '}
           {wordBtn('pokemon', 'pokemon')} here and there and indulge in{' '}
           {wordBtn('movies', 'movies')} in my free time.
+        </p>
+
+        <p className="interests-bridge">
+          When I&apos;m not doing any of that, I&apos;m usually building things for the web,
+          obsessing over how an interface feels, or tinkering with an idea just to see if I can
+          make it work.
         </p>
 
         {lockedShape !== 'hi' && (
