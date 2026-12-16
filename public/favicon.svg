@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Option #02: Spinning Vinyl 33⅓ Pixel Brand Emblem -->
+  <!-- Outer obsidian vinyl disc -->
+  <circle cx="16" cy="16" r="14" fill="#141320" />
+  <circle cx="16" cy="16" r="13" fill="none" stroke="#2c2942" stroke-width="1.2" />
+  <!-- Concentric vinyl grooves -->
+  <circle cx="16" cy="16" r="10.5" fill="none" stroke="#232138" stroke-width="1" />
+  <circle cx="16" cy="16" r="8" fill="none" stroke="#25233c" stroke-width="1" />
+  <!-- Diagonal cool lavender specular groove sheen -->
+  <path d="M8 10h2v1H9v1H8zM10 8h2v1h-2zM22 22h2v-1h-1v-1h-1zM20 24h2v-1h-2z" fill="#b4b4ff" opacity="0.88" />
+  <rect x="9" y="9" width="2" height="1" fill="#ffffff" opacity="0.85" />
+  <!-- Signature pastel #D3D3FF center record label -->
+  <circle cx="16" cy="16" r="5.2" fill="#8b8bf4" />
+  <circle cx="16" cy="16" r="4.2" fill="#d3d3ff" />
+  <rect x="18" y="13" width="1.2" height="1.2" fill="#4b49b0" />
+  <!-- Center spindle hole -->
+  <rect x="15" y="15" width="2" height="2" fill="#11101a" />
+</svg>

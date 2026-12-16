@@ -7,6 +7,7 @@ import { AppleMusicVinylCard } from './components/AppleMusicVinylCard';
 import { AsciiInterests } from './components/ascii/AsciiInterests';
 import { BlurIconSwap } from './components/BlurIconSwap';
 import { ContactBridge } from './components/ContactBridge';
+import { HeroGrainyHorizon } from './components/HeroGrainyHorizon';
 import { MorphingRoleWord } from './components/MorphingRoleWord';
 import { SerifSearchDrawer } from './components/SerifSearchDrawer';
 import { SunsetHorizon } from './components/SunsetHorizon';
@@ -579,15 +580,9 @@ export default function App() {
         <main id="main-content">
           {/* ================= HERO SECTION (100dvh · Full-Bleed Top Lavender · Periwinkle Hover Brush · 3D Parallax) ================= */}
           <section id="hero" ref={heroRef} className="hero" aria-labelledby="hero-heading">
-            {/* Photographic motion-blurred English lavender stems extending ALL THE WAY to the top */}
+            {/* Option #03: Full-bleed Sundog Grainy Lavender Horizon reaching all the way to y = 0 */}
             <div ref={orchidLayerRef} className="hero__orchid-stage" aria-hidden="true">
-              <img
-                src="/images/lavender-hero.jpg"
-                alt=""
-                className="hero__orchid-img"
-                decoding="async"
-                fetchPriority="high"
-              />
+              <HeroGrainyHorizon />
             </div>
 
             <div ref={heroStageRef} className="wrap hero__stage">
