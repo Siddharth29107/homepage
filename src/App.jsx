@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -13,6 +13,8 @@ import { MorphingRoleWord } from './components/MorphingRoleWord';
 import { RightNowStrip } from './components/RightNowStrip';
 import { SerifSearchDrawer } from './components/SerifSearchDrawer';
 import { SunsetHorizon } from './components/SunsetHorizon';
+
+const SpiderManSculpture = lazy(() => import('./components/SpiderManSculpture'));
 import { FloatingProjectShowcase } from './components/projects/FloatingProjectShowcase';
 import { fetchGitHubActivity, loadCachedGitHubActivity } from './services/githubSync';
 import { BlurText } from './components/reactbits/BlurText';
@@ -839,6 +841,12 @@ export default function App() {
                     </article>
                   );
                 })}
+              </div>
+
+              <div data-scroll-reveal>
+                <Suspense fallback={<div className="spidey-shrine" aria-hidden="true" />}>
+                  <SpiderManSculpture theme={activeTheme} />
+                </Suspense>
               </div>
             </div>
           </section>

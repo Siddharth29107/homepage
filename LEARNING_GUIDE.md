@@ -1,184 +1,273 @@
-# Learn JavaScript & Modern Web Dev From Scratch — Using Your Own Portfolio
+# Learn Web Development From Complete Scratch — Using Your Own Portfolio
 
-Welcome, Siddharth! This guide assumes **zero prior JavaScript knowledge**. Instead of learning from boring textbook examples (`let apples = 5`), you are going to learn every fundamental concept of HTML, CSS, JavaScript, React, APIs, and 60fps animation **using the real files inside your own portfolio**.
+Welcome, Siddharth! This guide assumes **zero prior knowledge of HTML, CSS, or JavaScript**. Instead of learning from abstract toy examples (`let apples = 5`), you are going to learn the entire modern web stack—from your very first HTML tag all the way to 60fps physics, serverless APIs, mobile Safari bug fixes, and live Vercel deployment—**by reading and tweaking the exact code powering your live website**.
 
 > [!TIP]
-> **How to read this guide:** Keep your portfolio running (`npm run dev` → `http://localhost:5173/`) side-by-side with your code editor. Every time you reach a **Try It Yourself** box, actually make the small edit, hit Save (`⌘S`), and watch the browser update instantaneously!
+> **How to use this guide:** Keep your local dev server running (`npm run dev` → `http://localhost:5173/`) side-by-side with your code editor inside `~/Downloads/Siddharth_Portfolio`. Every time you hit a **Try It Yourself** box, make the tiny edit, press Save (`⌘S`), and watch your browser update in real time!
 
 ---
 
-## Chapter 0: The Big Picture (How Any Website Works)
+## Chapter 0: The Big Picture — How Your Live Website Works
 
-Every website in the browser is made of just **three languages** working together:
+Every webpage you have ever opened is built from just **three core browser languages**, plus a lightweight server layer when you need live APIs:
 
 ```mermaid
 flowchart LR
-    HTML["1. HTML (index.html)<br/>The Skeleton & Content"] --> Browser["Web Browser<br/>(Chrome / Safari)"]
-    CSS["2. CSS (tokens.css, global.css)<br/>Colors, Fonts, Layout & Motion"] --> Browser
-    JS["3. JavaScript & React (src/*.jsx)<br/>Logic, Clicks, APIs & Physics"] --> Browser
+    HTML["1. HTML - index.html"] --> Browser["Web Browser"]
+    CSS["2. CSS - tokens.css and global.css"] --> Browser
+    JS["3. JavaScript and React - src/*.jsx"] --> Browser
+    API["4. Vercel Serverless APIs - api/*.js"] --> JS
 ```
 
-| Layer | Real File in Your Project | What It Does |
+| Layer | Real Files in Your Project | What It Does |
 |---|---|---|
-| **HTML** | [index.html](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/index.html) | Loads your fonts (`Fira Sans`, `Crimson Pro`) and gives React an empty `<div id="root"></div>` to paint into. |
-| **CSS** | [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css) & [global.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/global.css) | Defines your cream/ink/orchid palette, film grain, vertical poster gridlines, mobile sizing, and smooth transitions. |
-| **JavaScript** | [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx) & everything in [src/](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src) | Responds to clicks & mouse movement, fetches your live Apple Music song from the internet, flips themes on scroll, and runs 60fps canvas physics. |
+| **HTML** | [index.html](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/index.html) | The skeleton: loads Google Fonts (`Fira Sans`, `Crimson Pro`), your pixel vinyl favicon ([favicon.svg](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/public/favicon.svg)), SEO/OpenGraph preview tags, a `<noscript>` fallback for web crawlers, and an empty `<div id="root"></div>` for React. |
+| **CSS** | [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css) & [global.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/global.css) | The visual system: archival bone-cream (`#f3efe5`), pitch ink (`#090808`), cool periwinkle lavender (`#D3D3FF`), midnight obsidian dark mode, OKLCH gradients, alpha hairlines, responsive mobile grids, and blurred icon transitions. |
+| **JavaScript & React** | [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx) & [src/](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src) | The brain & motion engine: 3D parallax, hover brush, rotating `developer.`/`designer.`/`builder.` word, 60fps ASCII physics, GSAP FLIP project zoom, Sunset Scroll theme switching, search drawer, and live data syncing. |
+| **Serverless Backend** | [api/last-played.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/api/last-played.js) & [api/github-activity.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/api/github-activity.js) | Tiny backend Node.js functions hosted automatically by Vercel that safely fetch your live Apple Music song and live GitHub commits without CORS errors or API rate-limit blocks. |
 
-### What are Node, npm, and Vite?
-Open [package.json](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/package.json). You'll see three names pop up constantly in web development:
-- **Node.js:** Lets your Mac run JavaScript outside a browser (in the terminal).
-- **npm (Node Package Manager):** An "App Store" for free code libraries. When we installed `react`, `gsap`, and `lenis`, `npm` downloaded them into `node_modules/` and listed them in `package.json`.
-- **Vite:** Your dev server & bundler. While coding (`npm run dev`), Vite refreshes the browser the millisecond you hit Save. When you're ready to publish (`npm run build`), Vite packs everything neatly into `dist/`.
+### Your Project Folder Map
+```text
+Siddharth_Portfolio/
+├── index.html                  <- Entry HTML page + SEO/OpenGraph/<noscript>
+├── package.json                <- Dependencies (react, gsap, lenis, vite) & scripts
+├── vercel.json                 <- Tells Vercel how to route /api/* vs React SPA
+├── public/
+│   ├── favicon.svg             <- Your Option #2 Spinning Vinyl 33⅓ pixel emblem
+│   └── og-card.png             <- 1200x630 lavender social link preview card
+├── api/
+│   ├── last-played.js          <- Serverless Apple Music + ListenBrainz resolver
+│   └── github-activity.js      <- Serverless Edge-cached GitHub commits & 14d bars
+└── src/
+    ├── main.jsx                <- Boots React and mounts <App /> into #root
+    ├── App.jsx                 <- Master page shell (Hero, 5 sections, Lenis + GSAP)
+    ├── data/
+    │   └── portfolioData.js    <- Single source of truth for copy, projects, ramblings
+    ├── services/
+    │   ├── appleMusicSync.js   <- Client sync + localStorage cache for vinyl player
+    │   └── githubSync.js       <- Client sync + relative time formatting for GitHub
+    ├── styles/
+    │   ├── tokens.css          <- Light & Dark OKLCH color tokens, type scale, spacing
+    │   └── global.css          <- All layout, animation, and mobile responsive rules
+    └── components/
+        ├── HeroGrainyHorizon.jsx       <- Option #3 Sundog grainy lavender sky & dome
+        ├── MorphingRoleWord.jsx        <- 3D rotating developer./designer./builder.
+        ├── AppleMusicVinylCard.jsx     <- Spinning vinyl pill + mobile turntable sheet
+        ├── SerifSearchDrawer.jsx       <- VADO "side push" minimal heading search
+        ├── SunsetHorizon.jsx           <- Bézier orb arc that flips Light <-> Dark
+        ├── ContactBridge.jsx           <- Scroll-drawn "you ──> me" SVG curve
+        ├── RightNowStrip.jsx           <- Live 4-col status ledger inside About me
+        ├── GitHubPulseStrip.jsx        <- Live commit + 14d bars inside What I've built
+        ├── BlurIconSwap.jsx            <- Zero-jump blurred crossfade between 2 icons
+        ├── DooIcons.jsx                <- Crisp custom inline SVG icons
+        ├── ascii/
+        │   ├── AsciiInterests.jsx      <- 60fps spring-mass ASCII canvas & hover lock
+        │   └── asciiShapes.js          <- Generators: Hi, Octocat, LFC, Vinyl, Greninja, Camera
+        ├── projects/
+        │   └── FloatingProjectShowcase.jsx <- 4 tall grainy slabs + GSAP FLIP zoom portal
+        └── reactbits/                  <- SplitText, BlurText, Magnet, ClickSpark
+```
+
+### What are Node.js, npm, and Vite?
+Open [package.json](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/package.json):
+- **Node.js** lets JavaScript run outside a web browser—both on your Mac terminal and on Vercel's backend servers (`api/*.js`).
+- **npm (Node Package Manager)** is a library installer. Running `npm install` reads `package.json` and downloads `react`, `gsap`, `lenis`, and `vite` into `node_modules/`.
+- **Vite** is your local dev server and production bundler:
+  - `npm run dev` starts a fast local server (`http://localhost:5173/`) with **Hot Module Replacement** (changes appear instantly without reloading).
+  - `npm run build` compiles, minifies, and hashes your code into `dist/` so it loads in milliseconds on real phones.
 
 ---
 
-## Chapter 1: JavaScript From Absolute Zero
+## Chapter 1: HTML From Scratch (The Skeleton)
 
-Open [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js). Believe it or not, this single file teaches 70% of core JavaScript syntax!
+HTML (**HyperText Markup Language**) uses **tags** wrapped in angle brackets (`<tag>content</tag>`) to tell the browser *what each piece of content means*.
 
-### 1.1 Variables (`const` vs `let`)
-A **variable** is a labeled box that holds a value.
-```javascript
-const age = 19;          // `const` = cannot be reassigned to a new value later (use by default!)
-let score = 0;           // `let`   = CAN be updated later (e.g., score = score + 1)
+Open [index.html](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/index.html) and read it from top to bottom:
+- `<!doctype html>`: Tells the browser *"use modern HTML5 rules."*
+- `<html lang="en" data-theme="light">`: The root wrapper. Notice **`data-theme="light"`**—that custom **data attribute** is the single switch that flips your entire website between Light Mode and Dark Mode!
+- `<head> ... </head>`: Invisible setup metadata:
+  - `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />`: **Critical for mobile!** Without this line, phones zoom out and render your site like a tiny desktop page. `viewport-fit=cover` lets your lavender hero extend cleanly behind iPhone notches and Dynamic Islands.
+  - `<title>`: Text shown in the browser tab.
+  - `<link rel="icon" href="/favicon.svg" />`: Your spinning vinyl pixel tab icon.
+  - `<meta property="og:..." />` & `<script type="application/ld+json">`: Invisible social preview cards & structured data (explained in Chapter 10!).
+- `<body> ... </body>`: Everything visible on screen:
+  - `<div id="root"></div>`: An empty box where [main.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/main.jsx) injects your entire React app!
+  - `<noscript>...</noscript>`: Completely hidden in normal browsers; only shown if JavaScript is disabled or a text-only bot reads your URL.
+
+### Semantic HTML Tags Used Across Your Site
+Instead of using plain `<div>` everywhere, your portfolio uses **semantic tags** so screen readers, keyboard users, and Google understand your page structure:
+- `<header>` → Floating top corners (`SIDDHARTH KAUSHAL`, vinyl pill, theme toggle, search)
+- `<main>` → The main scrollable content shell
+- `<section id="built">` → Each of your 5 major chapters (`#hero`, `#interests`, `#built`, `#ramblings`, `#contact`)
+- `<h1>`, `<h2>`, `<h3>` → Heading hierarchy (only one `<h1>` per page: your name!)
+- `<a href="...">` → Links that navigate somewhere (`target="_blank" rel="noopener noreferrer"` opens external sites safely in a new tab)
+- `<button type="button">` → Interactive actions that *do* something on the page (toggle theme, play audio, zoom project, copy email)
+- `<dl>`, `<dt>`, `<dd>` → Description lists (key/value pairs)—used cleanly in your **Right Now** ledger ([RightNowStrip.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/RightNowStrip.jsx)) and Project Case Study specs!
+
+---
+
+## Chapter 2: CSS From Scratch (Visual Craft, Layout & OKLCH)
+
+CSS (**Cascading Style Sheets**) selects HTML elements and applies visual rules:
+```css
+/* Selector       Property       Value */
+.section__title { color:         var(--ink); }
 ```
-Rule of thumb: **Always use `const` unless you know the box's value needs to be overwritten later**, then use `let`. (Ignore old tutorials using `var`—modern JS doesn't need it.)
+- **Tag selector:** `body { ... }` styles every `<body>`.
+- **Class selector (`.`):** `.hero__title { ... }` styles elements with `className="hero__title"`.
+- **Attribute selector (`[...]`):** `[data-theme='dark'] { ... }` activates *only* when `<html data-theme="dark">` is set!
+- **Pseudo-classes (`:`):** `.social-link:hover { ... }` triggers when a mouse hovers over the link.
 
-### 1.2 The 5 Basic Data Types
-Look at `PROFILE` inside [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js#L7-L47):
-1. **String (text):** Wrapped in quotes `'Siddharth Kaushal'`, `"hello"`, or backticks `` `Hello ${name}` `` (backticks let you inject variables with `${...}`!).
-2. **Number:** Plain digits with no quotes: `19`, `0.21`, `-440`.
-3. **Boolean (true / false):** Switches: `phoneIsPlaceholder: true`, `isPlaying: false`.
-4. **Object (`{ key: value }`):** A dictionary grouping related facts about ONE thing:
+### 2.1 The Box Model (Why Spacing Sometimes Breaks)
+Every HTML element is a rectangle made of 4 layers from inside out:
+1. **Content** (text/image)
+2. **`padding`** (breathing room *inside* the border)
+3. **`border`** (the outline—in your site, subtle alpha hairlines)
+4. **`margin`** (empty space pushing *outside* neighbors away)
+
+Look at lines 10–14 of [global.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/global.css#L10-L14):
+```css
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+```
+`box-sizing: border-box` is rule #1 of modern CSS: it ensures `width: 100%` *includes* padding and borders instead of accidentally overflowing off the right edge of a phone screen!
+
+### 2.2 Flexbox vs. CSS Grid (The Only Two Layout Engines You Need)
+- **Flexbox (`display: flex`)** arranges items in **1 dimension** (one row *or* one column). Example: `.floating-corners` places `SIDDHARTH KAUSHAL` on the left and the vinyl/theme/search cluster on the right using `justify-content: space-between; align-items: center;`.
+- **CSS Grid (`display: grid`)** arranges items in **2 dimensions** (rows AND columns). Examples in your site:
+  - `.poster-gridlines`: `grid-template-columns: repeat(9, 1fr);` draws your 9 equal vertical editorial columns (`1fr` = one equal fraction of available space).
+  - `.proj-float-grid`: `repeat(4, minmax(0, 1fr))` on desktop → automatically switches to `repeat(2, minmax(0, 1fr))` on mobile so your 4 tall slabs form a clean `2×2` poster grid!
+  - `.now-ledger__grid`: 4 columns on desktop → `2×2` hairline grid on phones.
+  - `.hero__socials` on mobile (`<= 720px`): `grid-template-columns: repeat(3, auto); justify-content: space-between;` guarantees `GitHub`, `LinkedIn`, and `Instagram` stay locked on **one evenly aligned row** down to `320px` screens!
+
+### 2.3 CSS Custom Properties (Variables) & OKLCH Color Math
+Open [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css). A CSS variable starts with `--`:
+```css
+:root {
+  --bg: oklch(0.949 0.014 86);      /* Archival bone-cream (#f3efe5) */
+  --ink: oklch(0.115 0.006 40);     /* Editorial pitch ink (#090808) */
+  --lavender-pastel: #d3d3ff;       /* True cool periwinkle lavender */
+  --orchid: oklch(0.48 0.175 276);  /* Accessible deep periwinkle on cream */
+  --alpha-hairline: oklch(0.115 0.006 40 / 0.11); /* 11% opacity hairline */
+}
+
+[data-theme='dark'] {
+  --bg: oklch(0.125 0.016 278);     /* Deep midnight obsidian */
+  --ink: oklch(0.949 0.014 86);     /* Archival cream text */
+  --orchid: oklch(0.84 0.088 280);  /* Luminous lavender on dark */
+}
+```
+Why **`oklch(L C H / alpha)`** instead of plain Hex (`#d3d3ff`)?
+- **`L` (Lightness, `0` to `1`):** Matches how human eyes actually perceive brightness.
+- **`C` (Chroma):** Saturation / richness (`0` = neutral gray, `0.18` = vivid periwinkle).
+- **`H` (Hue, `0°–360°`):** Around `276°–282°` is true cool periwinkle lavender (zero pink/magenta!).
+- **`/ alpha`:** Opacity (`0.11` = 11%). Using **alpha hairlines** lets gridlines and dividers absorb the cream, lavender, or obsidian background underneath seamlessly!
+- **`linear-gradient(180deg in oklch, ...)`:** Normal RGB gradients turn muddy gray in the midpoint between cream and dark violet. Interpolating `in oklch` keeps your Sunset Horizon luminous all the way across!
+
+### 2.4 Fluid Typography (`clamp()`) & Dynamic Viewport (`100dvh`)
+Look at `--text-poster: clamp(3.1rem, 1.8rem + 6.9vw, 7.6rem);` in [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css#L25):
+- `clamp(MIN, PREFERRED, MAX)` scales text smoothly as the window resizes—never smaller than `3.1rem`, never larger than `7.6rem`, and fluid in between using `vw` (viewport width)!
+- **`min-height: 100dvh`** on `.hero`: On iOS Safari and mobile Chrome, the address bar shrinks and grows as you scroll. Classic `100vh` ignores the address bar and chops off your bottom social links; **`dvh` (Dynamic Viewport Height)** tracks the exact visible screen height live!
+
+---
+
+## Chapter 3: JavaScript From Absolute Zero
+
+Open [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js)—this single file teaches almost every fundamental JavaScript building block!
+
+### 3.1 Variables (`const` vs `let`)
+A variable is a labeled box holding a value:
+```javascript
+const age = 19;    // `const` cannot be reassigned to a new value (default choice!)
+let count = 0;     // `let` CAN be updated later (count = count + 1)
+```
+Rule of thumb: always write `const` first; only switch to `let` when you actually need to overwrite the box later.
+
+### 3.2 The 5 Core Data Types
+1. **String (text):** `'Siddharth Kaushal'`, `"hello"`, or template backticks `` `pushed ${minutes}m ago` `` (`${...}` injects any JS expression straight into the text!).
+2. **Number:** Plain numbers with no quotes: `19`, `0.21`, `1080`.
+3. **Boolean:** True/false switches: `isLive: true`, `phoneIsPlaceholder: false`.
+4. **Object (`{ key: value }`):** Groups related properties describing one thing:
    ```javascript
    const PROFILE = {
      name: 'Siddharth Kaushal',
      age: 19,
-     email: 'kaushalsiddharth36@gmail.com',
+     socials: {
+       github: { handle: '@Siddharth29107', url: 'https://github.com/Siddharth29107' },
+     },
    };
-   // Reading values out with a dot:
-   PROFILE.name   // -> 'Siddharth Kaushal'
-   PROFILE.age    // -> 19
+   PROFILE.name                 // -> 'Siddharth Kaushal'
+   PROFILE.socials.github.url   // -> 'https://github.com/Siddharth29107'
    ```
-   Objects can even nest inside objects! That's why `PROFILE.socials.linkedin.url` works—you're walking down one folder at a time.
-5. **Array (`[ item0, item1, item2 ]`):** An ordered numbered list (counting always starts at **`0`**!):
+   **Optional chaining (`?.`)**: You'll see `githubData?.latestRepo?.name` everywhere in your code. The `?.` means *"if the thing on the left is `null` or `undefined` (for example while the API is still loading), safely return `undefined` instead of crashing the whole website!"*
+5. **Array (`[ item0, item1, ... ]`):** An ordered numbered list starting at index **`0`**:
    ```javascript
-   const stack = ['JavaScript', 'React', 'CSS'];
-   stack[0]       // -> 'JavaScript'
-   stack[2]       // -> 'CSS'
+   const stack = ['React 19', 'GSAP', 'Lenis'];
+   stack[0]       // -> 'React 19'
    stack.length   // -> 3
    ```
-   Your `PROJECTS` variable is an **Array of Objects**: a list where each slot (`PROJECTS[0]`, `PROJECTS[1]`, `PROJECTS[2]`) is a project object!
+   Your `PROJECTS` variable is an **Array of Objects**—4 project objects inside one list!
 
-### 1.3 `export` and `import` (Sharing Code Across Files)
-Instead of shoving 3,000 lines into one giant file, JavaScript lets files share variables and functions:
-- In `portfolioData.js`: `export const PROFILE = { ... };` says *"other files are allowed to use `PROFILE`."*
-- In `App.jsx`: `import { PROFILE, PROJECTS } from './data/portfolioData';` pulls those exact boxes in!
-
-### 1.4 Functions (Reusable Machines)
-A **function** takes inputs (**parameters**), runs steps, and optionally hands back a result (**`return`**).
-
-There are two ways to write the exact same function in modern JS:
+### 3.3 Functions (Reusable Machines)
+Functions take inputs (**parameters**), run logic, and `return` an output:
 ```javascript
-// 1. Classic `function` declaration
-function add(a, b) {
-  return a + b;
+// Named function declaration
+function formatRelativeTime(isoString) {
+  if (!isoString) return '';
+  // ...
+  return `${diffMin}m ago`;
 }
 
-// 2. Arrow function (super common in React & callbacks!)
-const add = (a, b) => {
-  return a + b;
+// Arrow function (used constantly in React & callbacks)
+const upgradeArtworkUrl = (url, size = 600) => {
+  return url.replace(/\d+x\d+bb\.(jpg|png|webp)/i, `${size}x${size}bb.$1`);
 };
-
-// Shorthand arrow function (when it's just one return expression):
-const add = (a, b) => a + b;
 ```
-Look at [appleMusicSync.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/services/appleMusicSync.js#L16-L21)—`upgradeArtworkUrl(url, size = 600)` takes a tiny thumbnail URL from Apple and replaces `100x100bb.jpg` with `600x600bb.jpg`! Notice `size = 600`: that's a **default parameter** (if nobody passes a size, it defaults to `600`).
+Notice `size = 600`: that's a **default parameter** (if the caller doesn't pass `size`, it defaults to `600`).
 
-### 1.5 Decisions (`if / else` and Ternary `? :`)
-Programs make decisions using booleans:
+### 3.4 Decisions (`if / else`, Ternary `? :`, and Short-Circuit `&&`)
 ```javascript
-// Standard if / else
-if (isPlaying) {
-  audio.pause();
-} else {
-  audio.play();
-}
-
 // Ternary operator: condition ? valueIfTrue : valueIfFalse
-// Used everywhere inside React UI!
 const label = isPlaying ? 'Pause' : 'Play';
+
+// Logical AND (&&) inside JSX: only render the right side if the left side is truthy!
+{project.isLive && <span className="proj-slab__live-badge">LIVE</span>}
 ```
-Whenever you see `A ? B : C` in your codebase, just read it in English as: *"If `A` is true, use `B`; otherwise use `C`."*
 
-### 1.6 The Two Most Important Array Methods: `.map()` and `.filter()`
-Forget writing clumsy `for` loops to build HTML lists—in modern JavaScript & React you use `.map()` and `.filter()` constantly:
+### 3.5 Essential Array Methods (`.map()`, `.filter()`, `.reduce()`)
+Modern JS almost never uses raw `for` loops to build UI lists:
+- **`.map()` (transform every item):** In [FloatingProjectShowcase.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/projects/FloatingProjectShowcase.jsx#L540-L566), `projects.map((project) => <article>...</article>)` turns your 4 data objects in `PROJECTS` into 4 rendered floating slabs!
+- **`.filter()` (keep items passing a test):** In [SerifSearchDrawer.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/SerifSearchDrawer.jsx#L120-L135), `.filter()` searches every section, interest, project, and rambling in real time as you type.
+- **`.reduce()` (boil a list down to one number):** In [github-activity.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/api/github-activity.js#L162), `dailyActivity.reduce((sum, d) => sum + d.count, 0)` adds up every day's push count across 14 days into one total!
 
-1. **`.map()` — Transform every item in a list into something new:**
-   In [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L611-L617):
-   ```jsx
-   {PROJECTS.map((project) => (
-     <KokonutProjectCard key={project.id} project={project} />
-   ))}
-   ```
-   JavaScript walks through your 3 objects in `PROJECTS`, runs the arrow function on each one, and returns 3 rendered `<KokonutProjectCard />` components!
-2. **`.filter()` — Keep ONLY items that pass a true/false test:**
-   In [SerifSearchDrawer.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/SerifSearchDrawer.jsx#L106-L115):
-   ```javascript
-   combined.filter((item) => {
-     const hay = `${item.title} ${item.keywords}`.toLowerCase();
-     return terms.every((t) => hay.includes(t));
-   });
-   ```
-   Every time you type a letter into the side-push search bar, `.filter()` checks every section/project/interest and keeps ONLY the ones whose title or keywords include every word you typed!
+### 3.6 `import` & `export` (ES Modules)
+Files share code cleanly using `export` and `import`:
+- [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js): `export const PROFILE = { ... };`
+- [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L5): `import { PROFILE, PROJECTS } from './data/portfolioData';`
+
+### 3.7 The DOM & Events (How JS Controls the Page)
+When Chrome loads `index.html`, it builds a live tree of elements in memory called the **DOM (Document Object Model)**, accessible via `document`:
+- Flip your entire theme in one line ([App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L75)):
+  ```javascript
+  document.documentElement.dataset.theme = activeTheme;
+  ```
+  Setting `.dataset.theme = 'dark'` writes `data-theme="dark"` onto `<html>`, and CSS immediately swaps every OKLCH variable on the page!
+- Listen for keyboard shortcuts (`⌘K` or `/`) with `window.addEventListener('keydown', (event) => { ... })`.
 
 > [!NOTE]
-> **Try It Yourself #1:** Open [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js#L118-L161), copy one of the objects inside `PROJECTS`, paste it as a 4th item with `id: 'project-04'`, `index: '04'`, and a custom title, and hit Save. Because `PROJECTS.map()` loops dynamically, a 4th flip card AND a new search entry appear automatically!
+> **Try It Yourself #1:** Open `http://localhost:5173/`, right-click → **Inspect** → **Console**, type `document.documentElement.dataset.theme = 'dark'`, and press Enter. You just commanded the DOM directly with JavaScript!
 
 ---
 
-## Chapter 2: How JavaScript Talks to the Browser (The DOM & Events)
+## Chapter 4: React 19 Made Simple (Components, State, Hooks & Portals)
 
-When Chrome opens `index.html`, it builds a live tree of every HTML element in memory called the **DOM (Document Object Model)**, accessible through the global `document` object.
+React's golden rule:
+> **UI is a function of State:** `UI = Component(props, state)`  
+> Instead of manually hunting down HTML tags to mutate, you change a state variable and React automatically updates only the exact pixels that changed.
 
-JavaScript can:
-1. **Find elements:** `document.querySelector('#contact')` grabs `<section id="contact">`.
-2. **Modify attributes or styles:**
-   In [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L64):
-   ```javascript
-   document.documentElement.dataset.theme = activeTheme;
-   ```
-   `document.documentElement` is the `<html>` tag. Setting `.dataset.theme = 'dark'` writes `<html data-theme="dark">`. The instant that attribute flips, your CSS rule `[data-theme='dark']` in [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css#L102-L157) swaps EVERY color variable on the page at once!
-3. **Listen for user Events:**
-   ```javascript
-   window.addEventListener('keydown', (event) => {
-     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-       event.preventDefault(); // stop browser's built-in shortcut
-       setSearchOpen((prev) => !prev);
-     }
-   });
-   ```
-   That's the exact listener in [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L406-L423) that makes **`⌘K`** and **`/`** open your side-push search drawer!
-
-> [!NOTE]
-> **Try It Yourself #2:** On `http://localhost:5173/`, right-click → **Inspect** → open the **Console** tab. Type:
-> ```javascript
-> document.documentElement.dataset.theme = 'dark'
-> ```
-> and press Enter! You just directly commanded the DOM with JavaScript!
-
----
-
-## Chapter 3: React Made Simple (Components, Props & Hooks)
-
-Writing raw DOM commands (`document.createElement(...)`) gets messy fast when a page has interactive drawers, audio players, and flip cards. **React** solves this with one huge idea:
-
-> **UI is just a function of State:** `UI = Component(state, props)`  
-> You describe *what* the page should look like for any state, and whenever state changes, React updates only the tiny parts of the DOM that changed!
-
-### 3.1 Components & JSX
-Open [BlurIconSwap.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/BlurIconSwap.jsx).
-A **React Component** is simply a JavaScript function whose name starts with a Capital Letter and returns **JSX** (HTML-like syntax inside JS):
+### 4.1 Components & Props
+A React component is a Capitalized JS function returning **JSX** (HTML-like markup inside JavaScript). Look at [BlurIconSwap.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/BlurIconSwap.jsx):
 ```jsx
 export function BlurIconSwap({ showSecond, first, second, size = 20 }) {
   return (
@@ -193,192 +282,211 @@ export function BlurIconSwap({ showSecond, first, second, size = 20 }) {
   );
 }
 ```
-- `{ showSecond, first, second, size }` are **Props** (inputs passed in by the parent, like `<BlurIconSwap showSecond={activeTheme === 'dark'} first={<DooSun />} second={<DooMoon />} />`).
-- Inside JSX, curly braces `{ ... }` mean *"escape back into JavaScript here!"*
-- Notice `className` instead of `class` (because `class` is a reserved word in JavaScript!).
+- `{ showSecond, first, second, size }` are **props** passed from the parent (`<BlurIconSwap showSecond={activeTheme === 'dark'} first={<DooSun />} second={<DooMoon />} />`).
+- Curly braces `{ ... }` inside JSX mean *"run JavaScript right here."*
 
-### 3.2 `useState` — Component Memory That Updates the Screen
-Look at [KokonutProjectCard.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/kokonut/KokonutProjectCard.jsx#L11):
-```javascript
-const [isFlipped, setIsFlipped] = useState(false);
-```
-`useState(false)` gives you a pair of things using **array destructuring**:
-1. `isFlipped`: the current value (`false` at first).
-2. `setIsFlipped`: the **setter function** you call to change it (`onClick={() => setIsFlipped(true)}`).
-
-When you click **Inspect**, `setIsFlipped(true)` tells React: *"Hey, `isFlipped` changed! Re-run this component!"* React adds the class `koko-card--flipped`, and CSS smoothly rotates the card `180deg` in 3D!
-
-#### Pro Pattern: Derived State (Look at Your Sunset Scroll!)
-Look at [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L40-L60):
-```javascript
-const [baseTheme, setBaseTheme] = useState('light');
-const [sunsetEnabled, setSunsetEnabled] = useState(true);
-const [pastSunset, setPastSunset] = useState(false);
-
-// Derived state — calculated directly, never out of sync!
-const activeTheme =
-  sunsetEnabled && pastSunset
-    ? baseTheme === 'light' ? 'dark' : 'light'
-    : baseTheme;
-```
-Why didn't we create a 4th `useState` for `activeTheme`? Because `activeTheme` is 100% determined by `baseTheme`, `sunsetEnabled`, and `pastSunset`. Computing it cleanly guarantees that clicking the Sun button AND scrolling across the Sunset Horizon **never fight each other**!
-
-### 3.3 `useRef` — Silent Memory (Crucial for 60fps Animations!)
-Suppose you want to track the mouse `(x, y)` inside your ASCII canvas 60 times per second. If you used `useState`, React would destroy and rebuild the component 60 times every second—causing lag!
-
-Instead, `useRef` gives you a plain JavaScript box `{ current: ... }` that:
-1. Persists across renders, AND
-2. Can hold a direct reference to a real DOM element (`<canvas ref={canvasRef} />`, `<audio ref={audioRef} />`), AND
-3. Mutating `myRef.current = ...` **never triggers a React re-render**!
-
-That's why your entire 60fps ASCII physics loop in [AsciiInterests.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/AsciiInterests.jsx#L70-L82) stores `particlesRef`, `pointerRef`, and `canvasRef` in refs!
-
-### 3.4 `useEffect` — Connecting React to the Outside World
-Whenever a component needs to talk to something *outside* React—like starting Lenis, registering a GSAP animation, listening to keyboard events, or fetching data from ListenBrainz—you put it inside `useEffect(setupFn, [dependencies])`:
-
-```javascript
-useEffect(() => {
-  // 1. Runs when component mounts (and whenever anything in [deps] changes)
-  window.addEventListener('keydown', handleGlobalKey);
-
-  // 2. Cleanup function: runs when component unmounts (prevents memory leaks!)
-  return () => {
-    window.removeEventListener('keydown', handleGlobalKey);
-  };
-}, []); // Empty `[]` = run ONCE when page loads!
-```
-Look at the dependency array `[...]`:
-- `[]` → run once on mount.
-- `[activeTheme]` → re-run whenever `activeTheme` flips (`light` ↔ `dark`).
-
----
-
-## Chapter 4: Modern CSS Superpowers in Your Portfolio
-
-Open [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css) and [global.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/global.css).
-
-1. **OKLCH Colors & Alpha Hairlines (`tokens.css`):**
-   ```css
-   --bg: oklch(0.949 0.014 86);             /* L=94.9% lightness, C=0.014 chroma, H=86° warm cream */
-   --orchid: oklch(0.55 0.265 335);         /* Vivid electric orchid pink */
-   --alpha-grid: oklch(0.115 0.006 40 / 0.075); /* 7.5% opacity hairline */
-   ```
-   Unlike RGB/Hex, `oklch()` matches how human eyes perceive brightness, and `linear-gradient(180deg in oklch, ...)` prevents gradients from turning muddy gray in the middle!
-2. **Dynamic Viewport (`100dvh`):**
-   On mobile Safari/Chrome, the browser URL bar expands and shrinks. Classic `100vh` ignores that bar and cuts off buttons. `min-height: 100dvh` dynamically tracks the real visible screen height!
-3. **Blurred Icon Swaps (`global.css` lines 199–230):**
-   Placing two icons in the exact same CSS Grid cell (`grid-area: 1 / 1`) lets one fade/blur out (`filter: blur(7px); opacity: 0; transform: scale(0.62) rotate(-14deg)`) while the other sharpens in—zero layout jump!
-4. **Seamless Orchid Photo in Light & Dark Mode:**
-   - In Light Mode, `mix-blend-mode: multiply` melts the warm cream photo background invisibly into your cream paper and vertical gridlines.
-   - In Dark Mode, `filter: invert(0.935) hue-rotate(180deg)` turns cream → black and keeps magenta → magenta, and `mix-blend-mode: screen` makes black transparent so the orchids glow right out of obsidian ink!
-
----
-
-## Chapter 5: Asynchronous JavaScript & APIs (Your Live Apple Music Vinyl)
-
-Open [appleMusicSync.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/services/appleMusicSync.js) and [AppleMusicVinylCard.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/AppleMusicVinylCard.jsx).
-
-When your browser asks a server across the internet for your latest song, it takes ~200 milliseconds. JavaScript is single-threaded—if it froze everything while waiting, the whole page would lock up! So JS uses **Promises** and **`async / await`**:
-
-```mermaid
-flowchart LR
-    A["1. fetch(ListenBrainz)<br/>@Siddharth29 playing-now"] --> B["2. Got title + artist<br/>e.g. White Ferrari · Frank Ocean"]
-    B --> C["3. JSONP iTunes Search<br/>Apple public catalog"]
-    C --> D["4. 600x600 Cover Art<br/>+ 30s .m4a Audio Preview"]
-    D --> E["5. setTrack() updates<br/>Spinning Vinyl & audio tag"]
-```
-
-Look closely at `fetchFromListenBrainz` in [appleMusicSync.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/services/appleMusicSync.js#L127-L176):
-```javascript
-export async function fetchFromListenBrainz(username) {
-  // `await` pauses ONLY this async function until the network reply arrives
-  const nowRes = await fetch(`https://api.listenbrainz.org/1/user/${encoded}/playing-now`);
-  const nowData = await nowRes.json(); // parse JSON text into a JS Object!
-  ...
-}
-```
-- **Error Handling (`try / catch`):** Networks fail! Wrapping `await fetch(...)` in `try { ... } catch { ... }` guarantees your website never crashes if Wi-Fi drops.
-- **Why JSONP for Apple's iTunes Search API?** Browsers enforce **CORS** (Cross-Origin Resource Sharing), blocking `fetch()` to servers that don't send permission headers. Apple's iTunes Search endpoint supports **JSONP**: we dynamically create a `<script src="https://itunes.apple.com/search?...&callback=__itunesCb_123">`, Apple sends back JavaScript calling our callback function with the song data, and we resolve a `new Promise(...)`!
-- **Auto-Polling:** Inside [AppleMusicVinylCard.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/AppleMusicVinylCard.jsx#L69-L89), `window.setInterval(..., 25000)` silently checks for your newest song every 25 seconds (only when the tab is visible!).
-- **HTML5 Audio + Vinyl Progress Ring:** Listening to the `<audio>` element's `timeupdate` event calculates `progress = audio.currentTime / audio.duration` (`0.0` to `1.0`), which shrinks the orchid SVG circle's `strokeDashoffset` in real time as the vinyl spins!
-
----
-
-## Chapter 6: How All 6 Cool Animations Actually Work
-
-### 6.1 Lenis + GSAP Sync (`requestAnimationFrame`)
-Screens refresh ~60 times per second (once every ~16.6ms). `requestAnimationFrame` is the browser's built-in heartbeat calling your animation code right before each frame paints.
-In [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L121-L148):
-- **Lenis** smooths raw mousewheel jumps into buttery inertia.
-- `lenis.on('scroll', ScrollTrigger.update)` keeps GSAP informed of Lenis's exact scroll position on every frame.
-
-### 6.2 Choreographed Hero Timeline & Headline Stall
-In [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L164-L228), `gsap.timeline()` plays animations like tracks in a music editor:
-- `0.00s`: vertical gridlines draw down (`scaleY: 0 → 1`)
-- `0.14s`: orchid photo eases in
-- `0.34s`: **ReactBits `SplitText`** reveals each letter (`stagger: 0.028` = 28ms apart!)
-- `0.88s`: **the headline stalls** while `.orchid-blur-word__smear` blooms behind `builder.`
-- `'+=0.14'`: *after* the stall finishes, the floating corners, bio, circular CTA, and DooIcons arrive!
-
-### 6.3 The Pink Proximity Hover Brush (High-School Pythagoras!)
-Look at [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L380-L405):
-Every letter of your headline is wrapped in a `<span class="hero-brush-char">`. When your mouse moves to `(mx, my)`, we loop over every letter's center `(cx, cy)` and compute straight-line distance:
-```javascript
-const dist = Math.hypot(mx - cx, my - cy); // Same as Math.sqrt((mx-cx)² + (my-cy)²)
-if (dist < 112) {
-  // Inside the 112px circular brush -> turn solid orchid pink + gently swell!
-  igniteChar(el, intensity);
-} else {
-  // Outside -> wait 140ms (liquid trail!) then spring back to normal
-  coolChar(el);
-}
-```
-
-### 6.4 3D Mouse Parallax (`gsap.quickTo`)
-In [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L329-L335):
-- We convert mouse position to `nx` and `ny` between `-0.5` (left/top edge) and `+0.5` (right/bottom edge).
-- `gsap.quickTo()` smoothly tilts `.hero__stage` (`rotationY`, `rotationX`) while shifting `.hero__orchid-stage` in the **opposite direction** (`-nx * 24`), creating optical 3D depth!
-
-### 6.5 Contact `"you" ──> "me"` Scroll-Drawn SVG Curve
-Open [ContactBridge.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ContactBridge.jsx#L23-L71).
-How do you make an SVG line draw itself as you scroll?
-1. Measure the curve's exact pixel length: `const totalLength = path.getTotalLength();` (~341px).
-2. Set `strokeDasharray = 341` (one giant dash equal to the whole curve!).
-3. Slide the dash backward with `strokeDashoffset`:
-   - `offset = 341` → 0% visible
-   - `offset = 170` → 50% drawn
-   - `offset = 0` → 100% drawn!
-4. GSAP `ScrollTrigger` (`scrub: 0.75`) links scroll progress directly to `offset`, and `path.getPointAtLength(totalLength * drawn)` returns the exact `(x, y)` coordinates to move the glowing orchid tip dot right along the line!
-
-### 6.6 Free-Flowing 60fps ASCII Art Physics (`AsciiInterests.jsx`)
-Open [AsciiInterests.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/AsciiInterests.jsx) and [asciiShapes.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/asciiShapes.js).
-This is real game-engine physics in ~25 lines of math:
-1. **Sampling Shapes:** For `"Hi"`, **Liverpool Liver Bird**, **Charizard**, and **Cinema Camera**, `sampleOffscreenCanvas()` draws the shape onto an invisible 220×220 canvas, reads its pixels (`ctx.getImageData`), and records `(nx, ny, density)` coordinates for every non-transparent pixel.
-2. **Spring-Mass Physics (Every Frame at 60fps):**
-   Every one of the 1,080 ASCII characters has a position `(x, y)`, velocity `(vx, vy)`, and target `(tx, ty)`:
+### 4.2 The 5 React Hooks Powering Your Site
+1. **`useState` (Component memory that re-renders the UI):**
    ```javascript
-   let ax = (tx - p.x) * 0.21;          // Hooke's Law: pull harder when farther from target!
+   const [searchOpen, setSearchOpen] = useState(false);
+   ```
+   Calling `setSearchOpen(true)` updates the value and tells React to re-render the search drawer!
+   - **Pro Pattern — Derived State:** In [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L65-L71), `activeTheme` is *computed* from `baseTheme`, `sunsetEnabled`, and `pastSunset` instead of stored in a 4th `useState`. That guarantees manual Sun-button clicks and automatic Sunset Scroll flips **never go out of sync**!
+   - **Pro Pattern — Lifting State Up:** Look at how your live song appears in *both* the top-right spinning vinyl pill AND the `Right Now` ledger inside `About me` without fetching Apple Music twice! [AppleMusicVinylCard.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/AppleMusicVinylCard.jsx#L109-L111) calls `onTrackChange?.(track)`, which stores `liveTrack` in parent [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L51) and passes it straight down to `<RightNowStrip liveTrack={liveTrack} />`!
+2. **`useRef` (Silent memory + direct DOM handles — zero re-renders!):**
+   Mutating `myRef.current = ...` never triggers a React re-render. That's why your 60fps ASCII physics engine stores `particlesRef`, `pointerRef`, and `<canvas ref={canvasRef} />` in refs—updating mouse coordinates 60 times a second with zero React lag!
+3. **`useEffect` (Talking to the outside world: APIs, GSAP, Timers, DOM):**
+   ```javascript
+   useEffect(() => {
+     // Runs after mount (and when anything in [dependencies] changes)
+     fetchGitHubActivity('Siddharth29107').then(setGithubData);
+     return () => { /* Cleanup runs before unmount to prevent memory leaks! */ };
+   }, []); // Empty [] = run once on page load
+   ```
+4. **`useCallback` & `useMemo` (Avoiding redundant work):**
+   - `useMemo(() => getFilmGrainDataUrl(), [])` in [HeroGrainyHorizon.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/HeroGrainyHorizon.jsx) generates your 160×160 canvas film-grain PNG **once** and reuses it across every render.
+   - `useCallback` keeps function references stable so child `useEffect` hooks don't restart unnecessarily.
+5. **`forwardRef` + `useImperativeHandle` & `createPortal` (Advanced React in your code!):**
+   - **`forwardRef` + `useImperativeHandle`:** In [AsciiInterests.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/AsciiInterests.jsx#L160-L170), this lets [SerifSearchDrawer.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/SerifSearchDrawer.jsx) tell the ASCII canvas `interestsRef.current.morphTo('pokemon')` when someone searches "Greninja"!
+   - **`createPortal(..., document.body)`:** In [FloatingProjectShowcase.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/projects/FloatingProjectShowcase.jsx#L574), clicking a project slab teleports its full-screen overlay directly into `document.body` so parent transforms/overflow clipping can never trap a `position: fixed` full-screen view!
+
+> [!WARNING]
+> **Real React 19 StrictMode Bug We Hit & Fixed:** In development mode, React 19 `<StrictMode>` intentionally mounts, unmounts, and immediately re-mounts every component once to catch missing cleanups. When we first built the project card zoom, our `hasZoomedInRef` stayed `true` during StrictMode's test unmount, causing the zoom animation to stall! Fixing the cleanup to reset `if (!completed) hasZoomedInRef.current = false;` ([FloatingProjectShowcase.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/projects/FloatingProjectShowcase.jsx#L502-L505)) made the zoom rock-solid!
+
+---
+
+## Chapter 5: Visual & Motion Engineering Inside Your Site
+
+Every signature visual moment in your portfolio is powered by clean math and browser APIs—zero heavy templates!
+
+### 5.1 Procedural Sundog Grainy Lavender Horizon ([HeroGrainyHorizon.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/HeroGrainyHorizon.jsx))
+Instead of loading a heavy multi-megabyte hero JPEG, your hero backdrop is synthesized in ~60 lines of pure CSS + Canvas:
+1. **Atmospheric Sky (`.hero-horizon__sky`):** A multi-stop `linear-gradient(180deg in oklch, ...)` blending archival cream (`#f3efe5`) into soft `#D3D3FF` lavender mist (or deep obsidian indigo in Dark Mode).
+2. **Curved Dome Glow (`.hero-horizon__dome`):** A wide elliptical radial gradient anchored near `52% 84%` creating a soft horizon glow.
+3. **35mm Procedural Film Grain:** An offscreen `160×160` `<canvas>` fills every pixel using a deterministic **Linear Congruential PRNG** (`seed = (seed * 1664525 + 1013904223) >>> 0`) with a triangular noise distribution (`u1 + u2 - 1`), exported once as a tiny PNG tile and layered with `mix-blend-mode: soft-light`!
+
+### 5.2 Lenis Smooth Scroll + GSAP ScrollTrigger Sync ([App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L140-L185))
+Monitors refresh at 60–120fps (`requestAnimationFrame`).
+- **Lenis** intercepts jagged scroll-wheel ticks and interpolates them smoothly with inertia.
+- `lenis.on('scroll', ScrollTrigger.update)` feeds Lenis's exact smoothed scroll position into **GSAP ScrollTrigger** every frame, while `gsap.ticker.add((time) => lenis.raf(time * 1000))` locks both libraries onto **one shared heartbeat** so scroll-linked animations never jitter!
+
+### 5.3 Kinetic Hover Brush + 3D Rotating Role Word + Parallax
+- **Proximity Hover Brush ([App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L370-L460)):** Every character in `Siddharth` and `Kaushal` is wrapped by `<SplitText />` into its own `<span class="hero-brush-char">`. On `pointermove`, we use the Pythagorean theorem:
+  $$\text{dist} = \sqrt{(m_x - c_x)^2 + (m_y - c_y)^2} = \texttt{Math.hypot(mx - cx, my - cy)}$$
+  Any letter inside the brush radius illuminates in cool lavender and gently swells upright (`scaleX`, `scaleY`, subtle kerning breath) without flipping to italic, then cools back smoothly after a `140ms` linger timer.
+- **3D Mouse Parallax (`gsap.quickTo`):** Normalizing mouse position to `[-0.5, +0.5]` tilts `.hero__stage` (`rotationY`, `rotationX`) while shifting `.hero__orchid-stage` in the *opposite* direction (`-nx * 24`), creating optical depth. (Disabled automatically on coarse touch screens via `matchMedia('(pointer: coarse)')`!)
+- **3D Rotating Role Word ([MorphingRoleWord.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/MorphingRoleWord.jsx)):** Cycles cleanly between `developer.` → `designer.` → `builder.` using per-character 3D vertical rotation (`rotationX`) with staggered timing.
+
+### 5.4 Free-Flowing 60fps ASCII Particle Physics ([AsciiInterests.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/AsciiInterests.jsx) & [asciiShapes.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/asciiShapes.js))
+This is genuine game-engine simulation running on an HTML5 `<canvas>` at 60fps:
+1. **Offscreen Canvas Sampling (`sampleOffscreenCanvas`):** To build **Hi**, **GitHub Octocat**, **Liverpool Liver Bird**, **Greninja**, and the **16mm Cinema Camera**, we draw vector shapes onto an invisible `220×220` canvas, read every pixel with `ctx.getImageData()`, and convert opaque pixels into normalized `(nx, ny, density)` targets across an exact pool of **`1,080` particles** (`normalizePool()`). Special highlight colors (`#ffb420`) automatically tag particles as `special: true` (Octocat's twinkling commit star, Liver Bird's beak sprig, Camera's shimmering projector beam!).
+2. **Hooke's Law Spring-Mass Solver (every frame):**
+   ```javascript
+   let ax = (tx - p.x) * 0.21;   // Spring pull toward target (tx, ty)
    let ay = (ty - p.y) * 0.21;
-   p.vx = (p.vx + ax) * 0.71;           // Damping (0.71) acts like smooth air friction
+   p.vx = (p.vx + ax) * 0.71;    // Damping (0.71) creates silky air friction
    p.vy = (p.vy + ay) * 0.71;
    p.x += p.vx;
    p.y += p.vy;
    ```
-3. **Cursor Void:** If your mouse is within `74px` of particle `p`, we push `(ax, ay)` radially *away* from the mouse (`dx / dist * force`) and brighten `p.excite` so the rim around the void glows!
-4. **Hover-to-Morph + Click-to-Lock:** Just two tiny `useState` values (`lockedShape` and `hoveredShape`) combined as `const displayedShape = hoveredShape || lockedShape;`!
+3. **Live Per-Shape Animations:**
+   - **GitHub Octocat (`building`):** Left tentacle points (`isTentacle: true`) wave gently with a sine curve (`Math.sin(t * 3.8 + src.nx * 5.8)`).
+   - **Vinyl (`music`):** Every groove particle orbits live in tilted 3D polar coordinates (`Math.cos(a) * vr`, `Math.sin(a) * vr * cosTilt`).
+   - **Greninja (`pokemon`):** The 4-blade Water Shuriken rotates continuously around its hub (`shurikenSpin = t * 4.4`) while trailing scarf points (`isScarf: true`) ripple in ninja wind!
+4. **Hover-to-Morph + Click-to-Lock:** Just two states (`hoveredShape`, `lockedShape`) combined into `const displayedShape = hoveredShape || lockedShape;`. Hovering **`building things↗`** morphs straight to the GitHub Octocat, and clicking locks it while opening `github.com/Siddharth29107`!
+
+### 5.5 Single-Stage GSAP FLIP Project Zoom ([FloatingProjectShowcase.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/projects/FloatingProjectShowcase.jsx))
+**FLIP** stands for **First, Last, Invert, Play**—the gold-standard web technique for seamless card-to-page transitions:
+1. **First:** The millisecond you click a floating slab (`Portfolio v1`), we measure its exact on-screen rectangle using `card.getBoundingClientRect()` (`top`, `left`, `width`, `height`).
+2. **Spawn Stage:** We mount `.proj-zoom-stage` inside a `document.body` Portal at those *exact* starting coordinates with a single shared grainy horizon backdrop.
+3. **Play:** GSAP smoothly animates the stage from `(originRect)` → `(top: 0, left: 0, width: 100vw, height: 100dvh)`.
+4. **Why No Reflow Glitch?** Notice `.proj-fullpage` is locked at `width: 100vw` from frame 0 and stays `visibility: hidden` until `0.48s` into the zoom! Earlier, letting the text column stretch from `280px` → `1440px` mid-zoom caused chaotic text reflow ("windows flying everywhere"). Also, we split the CSS floating bob onto an inner `.proj-float-lift` wrapper so CSS `@keyframes` and GSAP ScrollTrigger never fight over the same `transform` property!
+
+### 5.6 Sunset Scroll Bézier Arc & Contact SVG Curve
+- **Sunset Scroll ([SunsetHorizon.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/SunsetHorizon.jsx)):** The dashed arc is a quadratic Bézier curve from left `(24, 54)` through control point `(130, -14)` to right `(236, 54)`. For any scroll progress $p \in [0, 1]$, the exact vertical position of the sun/moon orb is:
+  $$y(p) = 54 - 136 \cdot p \cdot (1 - p)$$
+  When $p = 0$ (page load), the orb sits cleanly at exact left `(24, 54)`—fixing an early bug where a hardcoded `cx="130"` briefly flashed the orb in the middle on load! Crossing the band center flips `pastSunset`, inverting Light ↔ Dark mode seamlessly.
+- **Contact `"you" ──> "me"` ([ContactBridge.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ContactBridge.jsx)):** Measures the SVG path's pixel length with `path.getTotalLength()`, sets `strokeDasharray = totalLength`, and scrubs `strokeDashoffset` from `totalLength` (0% drawn) to `0` (100% drawn) as you scroll—moving the glowing lavender tip dot with `path.getPointAtLength(...)`!
 
 ---
 
-## Chapter 7: Your 7-Day Hands-On Learning Roadmap
+## Chapter 6: Asynchronous JS, Serverless APIs & Live Telemetry
 
-The best way to actually learn JavaScript is to **break and modify real code**. Try one small mission a day inside `~/Downloads/Siddharth_Portfolio`:
+Your site stays alive automatically without you manually editing text every time you play a song or push code. Both live pipelines use the same professional architecture: **React UI → Client Service (`localStorage` cache) → Same-Origin Vercel Serverless Function (`/api/*`) → External APIs**.
 
-- **Day 1 (Data & Objects):** Open [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js). Fix your real Instagram URL, customize your ramblings text, and add a real project when you build one.
-- **Day 2 (CSS Variables & OKLCH):** Open [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css). Experiment with changing the hue number (`335`) in `--orchid: oklch(0.55 0.265 335)` to `155` (emerald) or `25` (crimson) and watch the whole site re-theme!
-- **Day 3 (Events & Math):** Open [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L384). Change `headlineRadius = 112` to `200`, or change `140` ms linger time to `600` ms, and feel how the pink hover brush changes!
-- **Day 4 (React State):** Open [KokonutProjectCard.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/kokonut/KokonutProjectCard.jsx). Trace what happens from `onClick={() => setIsFlipped(true)}` → `className` → CSS `rotateY(180deg)`. Try making clicking *anywhere* on the card flip it!
-- **Day 5 (Async & APIs):** Open [appleMusicSync.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/services/appleMusicSync.js). Add `console.log('ListenBrainz reply:', nowData)` inside `fetchFromListenBrainz`, open Chrome DevTools Console, and inspect the live JSON object coming from the internet!
-- **Day 6 (GSAP Timelines):** Open [SerifSearchDrawer.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/SerifSearchDrawer.jsx#L150-L200). Change `stagger: 0.085` to `0.2` and `duration: 0.58` to `1.2` to see the heading mask reveal in slow motion!
-- **Day 7 (Canvas Physics Boss Challenge):** Open [asciiShapes.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/asciiShapes.js) and [AsciiInterests.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/AsciiInterests.jsx). Try tweaking `stiffness` (`0.05` = floaty jelly, `0.3` = snappy laser!) or adding a brand-new 5th interest word and your own custom shape!
+```mermaid
+sequenceDiagram
+    participant Phone as "Browser on Phone or Laptop"
+    participant Vercel as "Vercel /api Serverless Function"
+    participant Ext as "ListenBrainz / Apple / GitHub"
 
-Whenever any line in any file looks weird, just paste it in a chat and ask *"explain this line to me like I'm brand new to JS"*—that's the fastest way to level up!
+    Phone->>Vercel: "GET /api/last-played or /api/github-activity"
+    Vercel->>Ext: "Server-side fetch (no browser CORS, Edge cached)"
+    Ext-->>Vercel: "JSON track / commit data"
+    Vercel-->>Phone: "Clean JSON + Cache-Control header"
+    Phone->>Phone: "Save to localStorage and update React state"
+```
+
+### 6.1 Live Apple Music Vinyl ([api/last-played.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/api/last-played.js) & [appleMusicSync.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/services/appleMusicSync.js))
+1. **Why we moved this to a Vercel Serverless Function:** Initially, client-side JSONP calls from mobile Safari to Apple's iTunes Search endpoint got blocked by iOS Tracking Prevention or missed regional tracks (`IN` vs `US` storefronts), causing *"Couldn't fetch 30s clip"* on phones!
+2. **How `/api/last-played` fixed it permanently:**
+   - Queries ListenBrainz (`/playing-now`, falling back to `/listens?count=1`) for `@Siddharth29`.
+   - Extracts the exact Apple Music Track ID from ListenBrainz's `mbid_mapping.url_rels` if present, then resolves across both `US` and `IN` Apple storefronts to guarantee HD `600×600` artwork + a playable 30s `.m4a` preview!
+   - Uses `async / await` wrapped in `try / catch` so a network hiccup never crashes the UI.
+   - Polls silently every `25s` *only* when `document.visibilityState === 'visible'` to save battery.
+
+### 6.2 Live GitHub Pulse & Right Now ([api/github-activity.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/api/github-activity.js) & [githubSync.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/services/githubSync.js))
+- **Rate-Limit Protection:** GitHub limits unauthenticated browsers to 60 API calls/hour per IP. Our serverless endpoint sets:
+  ```javascript
+  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
+  ```
+  That single header tells Vercel's global Edge CDN to cache the JSON reply for **5 minutes**—so 10,000 visitors opening your portfolio only make **1** real request to GitHub every 5 minutes!
+- **Parallel Fetching (`Promise.allSettled`):** Fetches your profile (`/users/Siddharth29107`), latest pushed repos (`/repos?sort=pushed`), and public events (`/events/public`) *simultaneously* instead of waiting one-by-one, then cross-checks `/commits?per_page=15` so your latest SHA (`5569f5b`), commit message, languages, and 14-day lavender sparkline bars are always 100% real!
+- **Dev vs. Prod Awareness:** Notice `if (import.meta.env.DEV) return null;` inside both sync services—Vite's local dev server doesn't execute Vercel's `/api/*.js` files (it would return raw JavaScript source text!), so locally your services hit public endpoints directly while production uses `/api/*` automatically.
+
+---
+
+## Chapter 7: Mobile-First Engineering & Real iOS Bugs We Solved
+
+Building a site that looks good on a `1440px` laptop is half the job—making it feel native on a `360px` Android and `390px` iPhone requires real engineering discipline:
+
+1. **Zero Horizontal Overflow (`overflow-x: clip`):** Even 4 extra pixels from a wide headline or social link creates awkward side-scrolling wobble on phones. We audit every breakpoint (`980px`, `860px`, `720px`, `640px`, `420px`) down to `360px` width!
+2. **Single-Row Aligned Mobile Socials ([global.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/global.css#L3700-L3860)):** On `390px` screens, `GitHub ↗`, `LinkedIn ↗`, and `Instagram ↗` originally totaled `343.5px` out of `350px`, wrapping `Instagram` onto a ragged second line on real iPhones. Switching `.hero__socials` to a 3-column symmetric CSS Grid (`grid-template-columns: repeat(3, auto); justify-content: space-between`) and hiding the redundant `↗` glyph below `420px` locked all 3 links onto one razor-clean row with `44px` touch targets!
+3. **iOS Safari Audio Unlock (`playsInline` + On-Demand Recovery):** Mobile Safari forbids background scripts from calling `audio.play()` unless triggered synchronously inside a user tap. Adding `playsInline` on `<audio>` and triggering `findTrackPreview()` on tap if a clip wasn't preloaded yet makes playback work reliably on iPhones.
+4. **Mobile Turntable Sheet & `2×2` Grids:** Instead of squeezing a tiny desktop dropdown off the screen edge, `.vinyl-popover` becomes a centered frosted-glass sheet (`position: fixed; left: 16px; right: 16px;`) on mobile, `.proj-float-grid` shifts to a clean `2×2` poster gallery, and `.now-ledger__grid` forms a crisp `2×2` hairline ledger with clean multi-line wrapping.
+5. **Safe Areas & Scroll Offset:** Using `calc(env(safe-area-inset-top, 0px) + 5rem)` prevents the floating header from colliding with iPhone notches, and `scroll-margin-top: 5.25rem` on `.section` ensures clicking a Search Drawer heading never lands hidden underneath the header!
+
+---
+
+## Chapter 8: SEO, Social Previews & Why SPAs Look Blank to Bots
+
+Remember when ChatGPT couldn't see your Vercel site's text—only the page title? Here's why!
+- A React SPA sends an almost empty `index.html` (`<div id="root"></div>`) plus a `.js` bundle. Real browsers run JavaScript and paint the full site in milliseconds, **but link-preview bots (WhatsApp, LinkedIn, Discord, X) and simple web readers don't execute JavaScript!**
+- **How we fixed it in [index.html](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/index.html) with zero visual change:**
+  1. **OpenGraph & Twitter Meta Tags (`og:title`, `og:description`, `og:image`):** Point social platforms to your `1200×630` Sundog lavender preview card ([og-card.png](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/public/og-card.png)).
+  2. **`JSON-LD` Structured Data (`schema.org/Person`):** Machine-readable JSON telling Google and AI tools your exact name, CSE student role, GitHub, LinkedIn, email, and skills.
+  3. **Semantic `<noscript>` Summary:** Invisible when JavaScript runs, instantly readable by non-JS crawlers!
+
+---
+
+## Chapter 9: Git, GitHub & Automatic Vercel Deployment
+
+Here is the real-world software deployment pipeline running your portfolio right now:
+
+```mermaid
+flowchart LR
+    Local["Edit locally on Mac"] --> Build["npm run build test"]
+    Build --> Commit["git add and git commit"]
+    Commit --> GitHub["git push origin main to GitHub"]
+    GitHub --> Vercel["Vercel Webhook Auto-Build"]
+    Vercel --> Live["Live at homepage-three-lovat-33.vercel.app"]
+```
+
+### The 4 Git Commands You'll Use Every Day
+Run inside `~/Downloads/Siddharth_Portfolio`:
+```bash
+git status                              # 1. See which files you edited or created
+git add .                               # 2. Stage changes for the next snapshot
+git commit -m "Add Algo Studio project" # 3. Save a named snapshot to local history
+git push origin main                    # 4. Upload to GitHub -> Vercel deploys in ~20s!
+```
+
+### Crucial Deployment Lesson: The `vercel.json` Rewrite Trap!
+Open [vercel.json](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/vercel.json):
+```json
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+Initially, a naive catch-all rewrite (`"source": "/(.*)"`) hijacked `/api/last-played` and returned `index.html` instead of running your serverless function! Adding the negative lookahead `(?!api/)` tells Vercel: *"Send normal page URLs to React (`index.html`), EXCEPT anything starting with `/api/`—execute those as backend serverless functions!"*
+
+---
+
+## Chapter 10: How to Maintain Your Site & 10-Day Practice Roadmap
+
+### Quick Maintenance Cheat Sheet
+- **Ship a new project (Slots #02–04):** Open [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js#L150-L355), replace `title`, `summary`, `overview`, `highlights`, `stack`, `metrics`, `liveUrl`, `repoUrl`, and set `isLive: true`. Your floating slab, `● LIVE` badge, full-screen case study, and Search Drawer all update automatically!
+- **Update `Right Now` (`Learning` / `Studying`):** Edit `PROFILE.rightNow` in [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js#L53-L59).
+- **Add real essays to `Some of my ramblings`:** Edit the `RAMBLINGS` array at the bottom of [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js#L360-L405).
+- **Update your Instagram handle:** Edit `PROFILE.socials.instagram` in [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js#L30-L36).
+
+### Your 10-Day Hands-On Coding Roadmap
+The fastest way to master web dev is to **experiment on real code**. Do one 15-minute mission per day:
+
+1. **Day 1 — JS Data Structures:** Open [portfolioData.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/data/portfolioData.js). Edit `PROFILE.rightNow.learning` and replace Draft #01 in `RAMBLINGS` with a real 3-paragraph note in your own voice.
+2. **Day 2 — CSS Tokens & OKLCH:** Open [tokens.css](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/styles/tokens.css). Temporarily change the hue `276` in `--orchid: oklch(0.48 0.175 276)` to `155` (emerald) or `35` (terracotta), watch the entire site re-theme, then undo (`⌘Z`).
+3. **Day 3 — Flexbox, Grid & Mobile DevTools:** Press `⌘⌥I` in Chrome → click the **Phone/Tablet icon** → set width to `360px`. Inspect `.hero__socials` and `.now-ledger__grid` in the Elements panel and toggle properties on/off to see how CSS Grid distributes space.
+4. **Day 4 — Events & Proximity Math:** Open [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx#L370-L460). Change the hover brush radius or linger timeout (`140` ms → `500` ms) and feel how the kinetic lavender trail behaves.
+5. **Day 5 — React State Lifting:** Trace `liveTrack` across [AppleMusicVinylCard.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/AppleMusicVinylCard.jsx) → [App.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/App.jsx) → [RightNowStrip.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/RightNowStrip.jsx). See how one `useState` keeps two separate components in sync!
+6. **Day 6 — Async APIs & Network Tab:** Open Chrome DevTools → **Network** tab → filter by **Fetch/XHR** → reload your live Vercel site. Click `/api/last-played` and `/api/github-activity` and inspect the raw JSON replies and `Cache-Control` headers!
+7. **Day 7 — GSAP Timelines:** Open [SerifSearchDrawer.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/SerifSearchDrawer.jsx) and slow down `stagger` and `duration` to watch the side-push + bottom-to-top heading mask reveal in slow motion.
+8. **Day 8 — FLIP & Portals:** Open [FloatingProjectShowcase.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/projects/FloatingProjectShowcase.jsx). Add `console.log('Origin rect:', rect)` inside `handleOpenProject`, click `Portfolio v1`, and watch the exact pixel coordinates GSAP animates from!
+9. **Day 9 — Canvas Physics Boss Level:** Open [AsciiInterests.jsx](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/AsciiInterests.jsx#L330-L335). Change `stiffness` (`0.05` = dreamy zero-gravity, `0.35` = snappy laser) and `damping` (`0.9` = bouncy elastic!). Then inspect `buildGithubShape()` in [asciiShapes.js](file:///Users/siddharthkaushal/Downloads/Siddharth_Portfolio/src/components/ascii/asciiShapes.js#L120-L231) and try sketching a brand-new 7th ASCII shape of your own!
+10. **Day 10 — Ship Your Own Commit:** Make a real improvement (like writing your first real note in `RAMBLINGS`), run `npm run build` to verify zero errors, then `git add .` → `git commit -m "..."` → `git push origin main` and watch Vercel deploy your own commit live!
+
+Whenever any line anywhere in this repo feels mysterious, paste it into chat and ask *"walk me through this line-by-line"*—that's the fastest way to turn reading code into writing code effortlessly.

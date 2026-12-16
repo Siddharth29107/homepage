@@ -402,3 +402,22 @@ export const RAMBLINGS = [
     body: 'Placeholder entry: Keep a living list here—check items off as you build them, and link each finished bullet straight back to the "What I\'ve built" section above.',
   },
 ];
+
+/**
+ * Curated Spider-Man quotes cycled interactively by clicking the 3D Spider-Man bust
+ * or quote underneath "Some of my ramblings".
+ */
+export const SPIDERMAN_TAGLINE = "He deploys webs just like me, what's not to love?";
+
+export const SPIDERMAN_QUOTES = [
+  'With great power, there must also come great responsibility.',
+  'Anyone can wear the mask. You could wear the mask.',
+  "That's all it is — a leap of faith.",
+  'When you help someone, you help everyone.',
+  "Nah, I'mma do my own thing.",
+  'You have to think about saving one person, not the whole world at once.',
+  'No matter how many hits I take, I always find a way to come back.',
+  "Sometimes, to do what's right, we have to be steady and give up the thing we want the most.",
+  "I believe there's a hero in all of us, that keeps us honest and gives us strength.",
+  'When you can do the things that I can, and the bad things happen, they happen because of you.',
+];

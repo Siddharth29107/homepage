@@ -3087,6 +3087,285 @@ section[id] {
 }
 
 /* ==========================================================================
+   3D INTERACTIVE SPIDER-MAN BUST & CLICKABLE QUOTES (Base of 03 · Ramblings)
+   ========================================================================== */
+@keyframes spideyQuoteIn {
+  0% {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.spidey-shrine {
+  margin-top: clamp(3rem, 7dvh, 5rem);
+  padding-top: clamp(2.25rem, 5dvh, 3.5rem);
+  border-top: 1px solid var(--alpha-hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.spidey__stage {
+  position: relative;
+  width: clamp(280px, 38vw, 420px);
+  height: clamp(320px, 42vw, 445px);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 680ms var(--ease-out),
+    transform 680ms var(--ease-out);
+}
+
+.spidey__stage--ready {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.spidey__stage:active {
+  cursor: grabbing;
+}
+
+.spidey__aura {
+  position: absolute;
+  inset: 14% 12% 16%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    var(--orchid-soft) 0%,
+    rgba(204, 32, 48, 0.14) 42%,
+    transparent 72%
+  );
+  filter: blur(28px);
+  opacity: 0.78;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-out);
+}
+
+.spidey__stage:hover .spidey__aura {
+  opacity: 1;
+  transform: scale(1.07);
+}
+
+.spidey__canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   COMPACT ABOVE-HEAD SPIDEY-SENSE CROWN WAVES (Normal Theme-Native Colors)
+   ========================================================================== */
+@keyframes spideySenseBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -88%) scale(0.62);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -88%) scale(1.04);
+  }
+  74% {
+    opacity: 0.95;
+    transform: translate(-50%, -88%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -88%) scale(1.1);
+  }
+}
+
+@keyframes spideySenseJitter {
+  0% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(-1.2px, 1px);
+  }
+  50% {
+    transform: translate(1.2px, -1px);
+  }
+  75% {
+    transform: translate(-0.8px, -1.2px);
+  }
+  100% {
+    transform: translate(1px, 0.8px);
+  }
+}
+
+@keyframes spideyBoltWhip {
+  0% {
+    stroke-dashoffset: 110;
+    stroke-width: 3.4;
+  }
+  24% {
+    stroke-dashoffset: 0;
+    stroke-width: 2.8;
+  }
+  76% {
+    stroke-dashoffset: 0;
+    stroke-width: 2.4;
+  }
+  100% {
+    stroke-dashoffset: -70;
+    stroke-width: 1.4;
+  }
+}
+
+.spidey-sense-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.spidey-sense-svg {
+  width: clamp(104px, 12vw, 134px);
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 88%;
+  transform: translate(-50%, -88%);
+  animation: spideySenseBurst 1.5s var(--ease-out) forwards;
+}
+
+.spidey-sense__crown {
+  transform-origin: center;
+  animation: spideySenseJitter 0.24s steps(4, end) infinite;
+}
+
+.spidey-sense__bolt {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 110;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px var(--orchid-glow));
+  animation: spideyBoltWhip 1.65s var(--ease-out) forwards;
+}
+
+.spidey-sense__bolt--center {
+  stroke: var(--orchid-bright);
+  animation-delay: 0.03s;
+}
+
+.spidey-sense__bolt--outer {
+  stroke: var(--ink);
+  opacity: 0.82;
+  animation-delay: 0.06s;
+}
+
+.spidey__quote-btn {
+  margin-top: 0.25rem;
+  padding: 0.5rem 1rem 0.25rem;
+  max-width: 42rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.spidey__quote {
+  margin: 0;
+  max-width: 34ch;
+  min-height: 2.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.3rem, 1.04rem + 0.92vw, 1.88rem);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: balance;
+  animation: spideyQuoteIn 440ms var(--ease-out) both;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.spidey__quote-btn:hover .spidey__quote {
+  color: var(--orchid);
+}
+
+/* Sleek, minimal attribution ("— S P I D E R - M A N —") */
+.spidey__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.spidey__rule {
+  display: inline-block;
+  width: 1.8rem;
+  height: 1px;
+  background: var(--alpha-orchid);
+  transition:
+    width var(--dur-med) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.spidey__quote-btn:hover .spidey__rule {
+  width: 2.5rem;
+  background: var(--orchid);
+}
+
+.spidey__name {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.8rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--orchid);
+  padding-left: 0.34em;
+}
+
+.spidey__tagline {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(0.88rem, 0.84rem + 0.16vw, 0.98rem);
+  letter-spacing: 0.01em;
+  color: var(--ink-secondary);
+}
+
+.spidey__hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  opacity: 0.7;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.spidey__quote-btn:hover .spidey__hint {
+  opacity: 1;
+}
+
+/* ==========================================================================
    SECTION: CONTACT — Borderless "you ──> me  one message away" + Clean Rows
    ========================================================================== */
 .contact-section {
@@ -3976,6 +4255,10 @@ section[id] {
   }
 
   .telemetry-dot {
+    animation: none;
+  }
+
+  .spidey__quote {
     animation: none;
   }
 }
