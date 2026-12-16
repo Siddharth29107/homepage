@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolioData';
 import {
   fetchFromListenBrainz,
+  findTrackPreview,
+  loadCachedTrack,
   loadSavedListenBrainzUser,
   resolveLastPlayedTrack,
   saveListenBrainzUser,
@@ -26,7 +28,9 @@ import {
  * - Resolves official Apple Music HD cover art & playable 30s `.m4a` audio preview.
  */
 export function AppleMusicVinylCard() {
-  const [track, setTrack] = useState(PROFILE.appleMusic.fallbackTrack);
+  const [track, setTrack] = useState(
+    () => loadCachedTrack() || PROFILE.appleMusic.fallbackTrack
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0); // 0..1
@@ -173,18 +177,52 @@ export function AppleMusicVinylCard() {
       return;
     }
 
-    if (!track?.previewUrl) {
-      setAudioNotice('No 30s preview clip available for this track.');
+    let clipUrl = track?.previewUrl || '';
+
+    // If tapped before initial fetch finished or previewUrl was missing, recover on demand!
+    if (!clipUrl) {
+      setAudioNotice('Fetching 30s Apple Music clip…');
+      try {
+        const fresh =
+          track?.title && !track.title.toLowerCase().includes('syncing')
+            ? await findTrackPreview(track.title, track.artist)
+            : await resolveLastPlayedTrack(
+                PROFILE.appleMusic.defaultSearchQuery,
+                PROFILE.appleMusic.fallbackTrack,
+                configuredUser
+              );
+        if (fresh?.previewUrl) {
+          clipUrl = fresh.previewUrl;
+          setTrack((prev) => ({
+            ...prev,
+            ...fresh,
+            source: fresh.source || prev.source,
+          }));
+          audio.src = clipUrl;
+          audio.load();
+        }
+      } catch {
+        // handled below
+      }
+    }
+
+    if (!clipUrl) {
+      setAudioNotice('30s preview unavailable for this track — open in Apple Music.');
       setPopoverOpen(true);
       return;
     }
 
     try {
       setAudioNotice('');
+      if (audio.src !== clipUrl) {
+        audio.src = clipUrl;
+      }
       await audio.play();
       setIsPlaying(true);
     } catch {
-      setAudioNotice('Tap play again to allow browser audio playback.');
+      // iOS Safari occasionally needs a direct second tap right after an async fetch
+      setAudioNotice('Preview ready — tap Play once more to listen.');
+      setPopoverOpen(true);
     }
   };
 
@@ -247,8 +285,13 @@ export function AppleMusicVinylCard() {
 
   return (
     <div ref={rootRef} className="vinyl-widget">
-      {/* Hidden HTML5 Audio Engine playing the real Apple Music .m4a preview */}
-      <audio ref={audioRef} src={track?.previewUrl || undefined} preload="metadata" />
+      {/* Hidden HTML5 Audio Engine playing the real Apple Music .m4a preview (iOS Safari playsInline) */}
+      <audio
+        ref={audioRef}
+        src={track?.previewUrl || undefined}
+        preload="auto"
+        playsInline
+      />
 
       {/* Aesthetic Rounded Pill-Card sitting right beside the Sun logo */}
       <div

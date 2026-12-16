@@ -1,20 +1,19 @@
 /**
  * Apple Music "Last Played" Sync Service
  *
- * Supports:
- * 1. ListenBrainz -> Apple Music Bridge (100% FREE, open-source, NO API key needed to read!)
- *    Reads `playing-now` and `listens?count=1` from `api.listenbrainz.org` and enriches
- *    with official Apple Music HD 600x600 cover art + playable 30s `.m4a` preview via iTunes Search.
- * 2. Direct Apple MusicKit API (`api.music.apple.com/v1/me/recent/played/tracks`) if env tokens exist.
- * 3. Instant Apple Music catalog sync via Apple's public iTunes Search API (JSONP — zero CORS issues).
+ * Resilient multi-tier resolver designed for both desktop AND mobile (iOS Safari / Chrome):
+ * 1. Same-origin Vercel API (`/api/last-played`) — server-side ListenBrainz + Apple Music lookup,
+ *    never blocked by iOS Safari tracking prevention or cross-origin JSONP restrictions.
+ * 2. Direct client-side ListenBrainz + Apple Music Track ID / multi-storefront (US & IN) lookup
+ *    using native fetch() with automatic JSONP fallback (for local Vite dev).
+ * 3. Instant localStorage hydration cache so mobile always has cover art + playable 30s `.m4a`
+ *    ready immediately on tap while refreshing in the background.
  */
 
 const STORAGE_PINNED_TRACK = 'sid_apple_music_pinned_v1';
+const STORAGE_CACHED_TRACK = 'sid_apple_music_cached_v2';
 const STORAGE_LB_USER = 'sid_listenbrainz_user_v1';
 
-/**
- * Upgrades Apple's default 100x100 artwork URL to crisp 600x600 retina cover art.
- */
 function upgradeArtworkUrl(url, size = 600) {
   if (!url) return '';
   return url
@@ -22,17 +21,61 @@ function upgradeArtworkUrl(url, size = 600) {
     .replace(/\d+x\d+bb\.(jpg|png|webp)/i, `${size}x${size}bb.$1`);
 }
 
-/**
- * JSONP fetch against Apple's public iTunes Search API.
- * Works natively in every browser (localhost & deployed static sites) without CORS errors.
- */
-export function searchAppleMusicCatalog(term, limit = 5) {
-  return new Promise((resolve, reject) => {
-    if (!term || !term.trim()) {
-      resolve([]);
-      return;
-    }
+function cleanQuery(text) {
+  return String(text || '')
+    .replace(/\s*\([^)]*\)/g, ' ')
+    .replace(/\s*\[[^\]]*\]/g, ' ')
+    .replace(/\s+feat\.?.*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
+function extractAppleTrackId(meta) {
+  const rels = meta?.mbid_mapping?.url_rels || [];
+  for (const rel of rels) {
+    const url = rel?.url || '';
+    if (url.includes('music.apple.com')) {
+      const m = url.match(/(?:\/song\/|[?&]i=)(\d+)/);
+      if (m?.[1]) return m[1];
+    }
+  }
+  return '';
+}
+
+function mapItunesItems(rawResults = []) {
+  return rawResults.map((item) => ({
+    id: String(item.trackId || `${item.trackName}-${item.artistName}`),
+    title: item.trackName || 'Unknown Track',
+    artist: item.artistName || 'Unknown Artist',
+    album: item.collectionName || '',
+    artwork: upgradeArtworkUrl(item.artworkUrl100 || item.artworkUrl60, 600),
+    previewUrl: item.previewUrl || '',
+    appleMusicUrl: item.trackViewUrl || 'https://music.apple.com',
+    source: 'Apple Music',
+  }));
+}
+
+function pickBestWithPreview(items, title, artist) {
+  if (!Array.isArray(items) || !items.length) return null;
+  const normTitle = cleanQuery(title).toLowerCase();
+  const normArtist = cleanQuery(artist).toLowerCase();
+  const withPreview = items.filter((i) => Boolean(i.previewUrl));
+  const pool = withPreview.length ? withPreview : items;
+
+  const exact = pool.find((i) => {
+    const it = cleanQuery(i.title).toLowerCase();
+    const ia = cleanQuery(i.artist).toLowerCase();
+    return (
+      (it.includes(normTitle) || normTitle.includes(it)) &&
+      (ia.includes(normArtist) || normArtist.includes(ia))
+    );
+  });
+
+  return exact || pool[0];
+}
+
+function loadItunesJsonp(endpointUrl) {
+  return new Promise((resolve, reject) => {
     const callbackName = `__itunesCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
     const script = document.createElement('script');
     let settled = false;
@@ -50,7 +93,7 @@ export function searchAppleMusicCatalog(term, limit = 5) {
       if (settled) return;
       settled = true;
       cleanup();
-      reject(new Error('iTunes Search timed out'));
+      reject(new Error('iTunes JSONP timed out'));
     }, 6500);
 
     window[callbackName] = (payload) => {
@@ -58,19 +101,7 @@ export function searchAppleMusicCatalog(term, limit = 5) {
       settled = true;
       window.clearTimeout(timer);
       cleanup();
-
-      const results = (payload?.results || []).map((item) => ({
-        id: String(item.trackId || `${item.trackName}-${item.artistName}`),
-        title: item.trackName || 'Unknown Track',
-        artist: item.artistName || 'Unknown Artist',
-        album: item.collectionName || '',
-        artwork: upgradeArtworkUrl(item.artworkUrl100 || item.artworkUrl60, 600),
-        previewUrl: item.previewUrl || '',
-        appleMusicUrl: item.trackViewUrl || 'https://music.apple.com',
-        source: 'Apple Music',
-      }));
-
-      resolve(results);
+      resolve(mapItunesItems(payload?.results || []));
     };
 
     script.onerror = () => {
@@ -78,21 +109,101 @@ export function searchAppleMusicCatalog(term, limit = 5) {
       settled = true;
       window.clearTimeout(timer);
       cleanup();
-      reject(new Error('Failed to load iTunes Search JSONP'));
+      reject(new Error('iTunes JSONP load error'));
     };
 
-    const params = new URLSearchParams({
-      term: term.trim(),
-      media: 'music',
-      entity: 'song',
-      limit: String(limit),
-      callback: callbackName,
-    });
-
-    script.src = `https://itunes.apple.com/search?${params.toString()}`;
+    const sep = endpointUrl.includes('?') ? '&' : '?';
+    script.src = `${endpointUrl}${sep}callback=${callbackName}`;
     script.async = true;
     document.head.appendChild(script);
   });
+}
+
+async function queryItunesEndpoint(endpointUrl) {
+  // Try native CORS fetch first (much faster & more reliable on iOS Safari), fallback to JSONP
+  try {
+    const controller = new AbortController();
+    const t = window.setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(endpointUrl, { signal: controller.signal });
+    window.clearTimeout(t);
+    if (res.ok) {
+      const payload = await res.json();
+      return mapItunesItems(payload?.results || []);
+    }
+  } catch {
+    // fall through to JSONP
+  }
+  return loadItunesJsonp(endpointUrl);
+}
+
+/**
+ * Search Apple Music catalog (native fetch -> JSONP fallback, scanning multiple hits for previewUrl).
+ */
+export async function searchAppleMusicCatalog(term, limit = 6, country = 'US') {
+  if (!term || !term.trim()) return [];
+  const params = new URLSearchParams({
+    term: term.trim(),
+    media: 'music',
+    entity: 'song',
+    country,
+    limit: String(limit),
+  });
+  return queryItunesEndpoint(`https://itunes.apple.com/search?${params.toString()}`);
+}
+
+/**
+ * Resolve exact track preview & artwork via Apple Track ID or multi-storefront search.
+ */
+export async function findTrackPreview(title, artist = '', appleTrackId = '') {
+  if (appleTrackId) {
+    for (const country of ['US', 'IN']) {
+      try {
+        const items = await queryItunesEndpoint(
+          `https://itunes.apple.com/lookup?id=${encodeURIComponent(appleTrackId)}&country=${country}`
+        );
+        const withClip = items.find((i) => Boolean(i.previewUrl));
+        if (withClip) return withClip;
+      } catch {
+        // continue
+      }
+    }
+  }
+
+  const queries = [
+    `${title} ${artist}`.trim(),
+    `${cleanQuery(title)} ${cleanQuery(artist)}`.trim(),
+    cleanQuery(title),
+  ].filter((q, idx, arr) => q && arr.indexOf(q) === idx);
+
+  for (const country of ['US', 'IN']) {
+    for (const q of queries) {
+      try {
+        const hits = await searchAppleMusicCatalog(q, 8, country);
+        const best = pickBestWithPreview(hits, title, artist);
+        if (best?.previewUrl) return best;
+      } catch {
+        // try next query / storefront
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Tier 0 (Production Vercel): Same-origin serverless proxy `/api/last-played`.
+ * Guarantees mobile Safari never hits third-party JSONP or CORS failures.
+ */
+async function fetchFromSameOriginApi(username) {
+  const qs = username ? `?user=${encodeURIComponent(username)}` : '';
+  const res = await fetch(`/api/last-played${qs}`, {
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) return null;
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) return null;
+  const data = await res.json();
+  if (!data?.title) return null;
+  return data;
 }
 
 /**
@@ -133,8 +244,6 @@ async function fetchFromAppleMusicKit() {
 
 /**
  * Tier 2: Free Open-Source ListenBrainz -> Apple Music Bridge (NO API KEY REQUIRED!)
- * Checks `/playing-now` first; falls back to `/listens?count=1`; then resolves official
- * Apple Music HD 600x600 cover art + playable 30s `.m4a` preview via iTunes Search.
  */
 export async function fetchFromListenBrainz(username) {
   const cleanUser = (username || '').trim();
@@ -144,7 +253,6 @@ export async function fetchFromListenBrainz(username) {
   let meta = null;
   let isNowPlaying = false;
 
-  // 1. Check live "playing-now" first
   try {
     const nowRes = await fetch(`https://api.listenbrainz.org/1/user/${encoded}/playing-now`);
     if (nowRes.ok) {
@@ -159,7 +267,6 @@ export async function fetchFromListenBrainz(username) {
     // ignore transient playing-now error and check recent listens
   }
 
-  // 2. Otherwise fetch most recent completed listen
   if (!meta) {
     const recentRes = await fetch(
       `https://api.listenbrainz.org/1/user/${encoded}/listens?count=1`
@@ -179,15 +286,9 @@ export async function fetchFromListenBrainz(username) {
   const title = meta.track_name || 'Unknown Track';
   const artist = meta.artist_name || 'Unknown Artist';
   const album = meta.release_name || '';
+  const appleTrackId = extractAppleTrackId(meta);
 
-  // 3. Enrich with official Apple Music HD artwork & playable 30s .m4a preview
-  let matched = null;
-  try {
-    const hits = await searchAppleMusicCatalog(`${title} ${artist}`, 1);
-    matched = hits[0] || null;
-  } catch {
-    matched = null;
-  }
+  const matched = await findTrackPreview(title, artist, appleTrackId);
 
   return {
     id: matched?.id || `${title}-${artist}`,
@@ -243,42 +344,95 @@ export function loadPinnedTrack() {
   }
 }
 
+export function loadCachedTrack() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CACHED_TRACK);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed?.title ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCachedTrack(track) {
+  if (!track?.title || !track?.previewUrl) return;
+  try {
+    localStorage.setItem(STORAGE_CACHED_TRACK, JSON.stringify(track));
+  } catch {
+    // ignore
+  }
+}
+
 /**
- * Resolves the active Last Played Apple Music track in priority order:
- * 1. Direct Apple MusicKit API (if env tokens exist)
- * 2. Live ListenBrainz account (free, zero API key needed!)
- * 3. User-pinned Apple Music song from localStorage
- * 4. Default Apple Music song fetched live from iTunes Search API
+ * Resolves the active Last Played Apple Music track in resilient priority order.
  */
 export async function resolveLastPlayedTrack(
   defaultQuery,
   fallbackTrack,
   configuredListenBrainzUser = ''
 ) {
+  const { user: lbUser } = loadSavedListenBrainzUser(configuredListenBrainzUser);
+
+  // 1. Same-origin Vercel serverless API in production (100% reliable on iOS Safari & mobile)
+  if (!import.meta.env.DEV) {
+    try {
+      const apiTrack = await fetchFromSameOriginApi(lbUser);
+      if (apiTrack?.previewUrl) {
+        saveCachedTrack(apiTrack);
+        return apiTrack;
+      }
+      if (apiTrack?.title) {
+        const enriched = await findTrackPreview(apiTrack.title, apiTrack.artist);
+        const merged = enriched?.previewUrl
+          ? { ...apiTrack, ...enriched, source: apiTrack.source }
+          : apiTrack;
+        if (merged.previewUrl) saveCachedTrack(merged);
+        return merged;
+      }
+    } catch {
+      // fall through to client-side ListenBrainz -> iTunes resolver
+    }
+  }
+
+  // 2. Direct Apple MusicKit API (if env tokens exist)
   try {
     const mkTrack = await fetchFromAppleMusicKit();
-    if (mkTrack) return mkTrack;
+    if (mkTrack) {
+      if (mkTrack.previewUrl) saveCachedTrack(mkTrack);
+      return mkTrack;
+    }
   } catch {
     // fall through
   }
 
-  const { user: lbUser } = loadSavedListenBrainzUser(configuredListenBrainzUser);
+  // 3. Direct client-side ListenBrainz -> multi-storefront Apple Music lookup
   if (lbUser) {
     try {
       const lbTrack = await fetchFromListenBrainz(lbUser);
-      if (lbTrack) return lbTrack;
+      if (lbTrack) {
+        if (lbTrack.previewUrl) saveCachedTrack(lbTrack);
+        return lbTrack;
+      }
     } catch {
       // fall through
     }
   }
 
-  const pinned = loadPinnedTrack();
-  if (pinned && pinned.title) return pinned;
+  // 4. Previously cached or pinned playable track
+  const cached = loadCachedTrack();
+  if (cached?.previewUrl) return cached;
 
+  const pinned = loadPinnedTrack();
+  if (pinned?.title) return pinned;
+
+  // 5. Default Apple Music song lookup
   try {
-    const results = await searchAppleMusicCatalog(defaultQuery, 1);
-    if (results[0]) {
-      return { ...results[0], source: 'Apple Music' };
+    const results = await searchAppleMusicCatalog(defaultQuery, 6, 'US');
+    const hit = results.find((r) => Boolean(r.previewUrl)) || results[0];
+    if (hit) {
+      const resolved = { ...hit, source: 'Apple Music' };
+      if (resolved.previewUrl) saveCachedTrack(resolved);
+      return resolved;
     }
   } catch {
     // fall through
