@@ -59,7 +59,7 @@ export function SerifSearchDrawer({
       {
         id: 'sec-contact',
         title: 'Contact me',
-        keywords: 'contact me email phone reach message kaushalsiddharth36',
+        keywords: 'contact me email phone github linkedin instagram reach message kaushalsiddharth36',
         action: () => onNavigate('#contact'),
       },
     ],
@@ -378,6 +378,16 @@ export function SerifSearchDrawer({
         {/* Bottom minimal social micro-links + signature orchid action pill (matching inversa.com) */}
         <div className="vado-drawer__footer">
           <div className="vado-social-stack">
+            <span className="vado-heading__mask">
+              <a
+                href={PROFILE.socials.github.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vado-micro-link vado-foot-reveal"
+              >
+                GITHUB
+              </a>
+            </span>
             <span className="vado-heading__mask">
               <a
                 href={PROFILE.socials.instagram.url}

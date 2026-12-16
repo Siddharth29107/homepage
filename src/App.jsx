@@ -21,6 +21,7 @@ import {
   DooChevronDown,
   DooClose,
   DooCopy,
+  DooGitHub,
   DooInstagram,
   DooLinkedIn,
   DooMail,
@@ -644,6 +645,20 @@ export default function App() {
                 <div className="hero__socials" data-hero-after-stall>
                   <Magnet strength={0.22}>
                     <a
+                      href={PROFILE.socials.github.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="social-link"
+                      aria-label="Siddharth Kaushal on GitHub"
+                    >
+                      <DooGitHub size={20} />
+                      <span>GitHub</span>
+                      <DooArrowUpRight size={14} />
+                    </a>
+                  </Magnet>
+
+                  <Magnet strength={0.22}>
+                    <a
                       href={PROFILE.socials.linkedin.url}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -876,6 +891,34 @@ export default function App() {
                       size={18}
                     />
                   </button>
+                </div>
+
+                <div className="contact-row">
+                  <div className="contact-row__left">
+                    <span className="contact-row__icon">
+                      <DooGitHub size={21} />
+                    </span>
+                    <div className="contact-row__text">
+                      <span className="contact-row__label">GitHub</span>
+                      <a
+                        href={PROFILE.socials.github.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="contact-row__value"
+                      >
+                        {PROFILE.socials.github.handle}
+                      </a>
+                    </div>
+                  </div>
+                  <a
+                    href={PROFILE.socials.github.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="icon-btn"
+                    aria-label="Open GitHub profile"
+                  >
+                    <DooArrowUpRight size={18} />
+                  </a>
                 </div>
 
                 <div className="contact-row">

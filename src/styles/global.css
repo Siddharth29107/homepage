@@ -3007,8 +3007,9 @@ section[id] {
 
 .vado-social-stack {
   display: flex;
-  flex-direction: column;
-  gap: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.15rem;
 }
 
 .vado-micro-link {

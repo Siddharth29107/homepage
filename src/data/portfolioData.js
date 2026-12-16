@@ -18,6 +18,11 @@ export const PROFILE = {
   phoneHref: '+910000000000',
   phoneIsPlaceholder: true,
   socials: {
+    github: {
+      label: 'GitHub',
+      handle: '@Siddharth29107',
+      url: 'https://github.com/Siddharth29107',
+    },
     linkedin: {
       label: 'LinkedIn',
       handle: '/in/siddharth-kaushal29107',
@@ -75,8 +80,8 @@ export const SECTIONS = [
   {
     id: 'contact',
     title: 'Contact me',
-    subtitle: 'Email, phone, LinkedIn, and Instagram',
-    keywords: ['contact', 'contact me', 'email', 'phone', 'reach', 'message', 'linkedin', 'instagram', 'talk'],
+    subtitle: 'Email, phone, GitHub, LinkedIn, and Instagram',
+    keywords: ['contact', 'contact me', 'email', 'phone', 'reach', 'message', 'github', 'linkedin', 'instagram', 'talk'],
   },
 ];
 
