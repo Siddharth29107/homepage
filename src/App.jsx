@@ -7,11 +7,14 @@ import { AppleMusicVinylCard } from './components/AppleMusicVinylCard';
 import { AsciiInterests } from './components/ascii/AsciiInterests';
 import { BlurIconSwap } from './components/BlurIconSwap';
 import { ContactBridge } from './components/ContactBridge';
+import { GitHubPulseStrip } from './components/GitHubPulseStrip';
 import { HeroGrainyHorizon } from './components/HeroGrainyHorizon';
 import { MorphingRoleWord } from './components/MorphingRoleWord';
+import { RightNowStrip } from './components/RightNowStrip';
 import { SerifSearchDrawer } from './components/SerifSearchDrawer';
 import { SunsetHorizon } from './components/SunsetHorizon';
 import { FloatingProjectShowcase } from './components/projects/FloatingProjectShowcase';
+import { fetchGitHubActivity, loadCachedGitHubActivity } from './services/githubSync';
 import { BlurText } from './components/reactbits/BlurText';
 import { ClickSpark } from './components/reactbits/ClickSpark';
 import { Magnet } from './components/reactbits/Magnet';
@@ -47,6 +50,9 @@ export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [openRamblingId, setOpenRamblingId] = useState(RAMBLINGS[0].id);
   const [copiedKey, setCopiedKey] = useState(null);
+  const [liveTrack, setLiveTrack] = useState(null);
+  const [githubData, setGithubData] = useState(() => loadCachedGitHubActivity()?.data || null);
+  const [githubLoading, setGithubLoading] = useState(() => !loadCachedGitHubActivity()?.data);
 
   const lenisRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -76,6 +82,30 @@ export default function App() {
       metaTheme.setAttribute('content', activeTheme === 'dark' ? '#0d0c16' : '#f3efe5');
     }
   }, [activeTheme]);
+
+  // Fetch live GitHub telemetry once on load (Edge-cached in prod, localStorage-cached locally)
+  useEffect(() => {
+    let active = true;
+    const cached = loadCachedGitHubActivity();
+    if (cached?.data && cached.isFresh) {
+      setGithubLoading(false);
+      return undefined;
+    }
+
+    fetchGitHubActivity(PROFILE.rightNow.githubUser)
+      .then((res) => {
+        if (active && res) {
+          setGithubData(res);
+        }
+      })
+      .finally(() => {
+        if (active) setGithubLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleToggleTheme = useCallback(() => {
     setBaseTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -537,7 +567,7 @@ export default function App() {
 
         <div className="floating-actions" data-hero-after-stall>
           {/* Aesthetic Rounded Apple Music "Last Played" + Spinning Cover-Art Vinyl Card */}
-          <AppleMusicVinylCard />
+          <AppleMusicVinylCard onTrackChange={setLiveTrack} />
 
           {/* Sun / Moon Theme Toggle Button (with blurred icon swap) */}
           <button
@@ -703,6 +733,10 @@ export default function App() {
               <div data-scroll-reveal>
                 <AsciiInterests ref={interestsRef} theme={activeTheme} />
               </div>
+
+              <div data-scroll-reveal>
+                <RightNowStrip liveTrack={liveTrack} githubData={githubData} />
+              </div>
             </div>
           </section>
 
@@ -729,6 +763,10 @@ export default function App() {
                   onAskClick={scrollToTarget}
                 />
               </ClickSpark>
+
+              <div data-scroll-reveal>
+                <GitHubPulseStrip data={githubData} loading={githubLoading} />
+              </div>
             </div>
           </section>
 

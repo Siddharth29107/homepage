@@ -49,6 +49,13 @@ export const PROFILE = {
       source: 'Apple Music · @Siddharth29',
     },
   },
+  rightNow: {
+    githubUser: 'Siddharth29107',
+    buildingFallback: 'portfolio & web interfaces',
+    learning: 'DSA · Backend APIs · Motion',
+    studying: 'B.Tech CSE · India',
+    locationTag: 'INDIA',
+  },
 };
 
 export const SECTIONS = [
@@ -144,12 +151,13 @@ export const PROJECTS = [
   {
     id: 'project-01',
     index: '01',
-    shortTitle: 'First Build',
-    title: 'First Build — Slot Reserved',
-    captionTop: '01 · IN THE WORKSHOP',
-    captionBottom: 'Web App & Frontend Craft',
-    category: 'Web App · Frontend Craft',
-    status: 'In the workshop',
+    shortTitle: 'Portfolio v1',
+    title: 'Portfolio v1 — Motion, ASCII Physics & Live Telemetry',
+    captionTop: '01 · LIVE · REACT · GSAP · VERCEL',
+    captionBottom: 'Interactive Web & Serverless APIs',
+    category: 'Creative Dev · Full-Stack Frontend',
+    status: 'Live in production',
+    isLive: true,
     year: '2026',
     surface: '#0a1936',
     accent: '#f0b882',
@@ -164,33 +172,34 @@ export const PROJECTS = [
       bloomB: 'rgba(238, 168, 106, 0.82)',
     },
     summary:
-      'Placeholder for your first shipped project — a clean web app, developer utility, or interactive interface built from scratch.',
+      'Designed and engineered from scratch — combining a 60fps HTML5 Canvas ASCII particle engine, same-origin Vercel serverless APIs for live Apple Music & GitHub sync, and single-stage GSAP FLIP transitions.',
     overview:
-      'This dedicated full-page case study is reserved for your first flagship build. Once you ship repo #1, drop in your real write-up, live link, and short breakdown of the problem you solved and why you built it this way.',
+      'Instead of shipping a static template, I treated my own corner of the internet as an engineering playground: custom spring-mass ASCII physics that morph across six sculptures, server-side API proxies that eliminate mobile CORS failures and rate limits, and a perceptual OKLCH palette that transitions smoothly between light cream and midnight obsidian on scroll.',
     highlights: [
       {
-        label: 'Problem & Motivation',
+        label: '60fps ASCII Particle Engine',
         detail:
-          'Explain what annoyed you or sparked your curiosity enough to build a real tool instead of another tutorial clone.',
+          'Built an offscreen canvas sampler and spring-mass solver driving 1,080 monospace glyphs at 60fps — morphing cleanly between Hi, a waving GitHub Octocat, Liverpool’s Liver Bird, spinning 33⅓ vinyl, Greninja with a rotating 4-blade Water Shuriken, and a dual-reel cinema camera.',
       },
       {
-        label: 'Technical Craft',
+        label: 'Serverless Live Sync (/api)',
         detail:
-          'Walk through the interesting engineering decisions — state architecture, animation timing, performance wins, or tricky bugs.',
+          'Engineered two same-origin Vercel functions: /api/last-played chains ListenBrainz with multi-storefront (US/IN) Apple Music track-ID resolution for reliable 30s .m4a previews on mobile, while /api/github-activity Edge-caches live commits, repos, and 14-day push telemetry.',
       },
       {
-        label: 'Outcome & Learnings',
+        label: 'Single-Stage FLIP & OKLCH Motion',
         detail:
-          'Share what you would build differently next time, benchmarks, or real feedback from people who tried it.',
+          'Eliminated mid-zoom layout reflow by locking the full-screen project portal to 100vw inside a single clipped GSAP stage synced with Lenis RAF, paired with procedural 35mm canvas film grain and a scroll-driven Bézier sunset horizon.',
       },
     ],
-    stack: ['JavaScript', 'React', 'CSS', 'GSAP'],
-    role: 'Solo Developer & Designer',
-    timeline: 'Target · Q2 2026',
-    placeholderNote: 'Swap this slot in src/data/portfolioData.js once repo #1 is live.',
-    repoUrl: '',
-    liveUrl: '',
-    href: '#contact',
+    stack: ['React 19', 'GSAP', 'Lenis', 'HTML5 Canvas', 'Vercel API', 'OKLCH'],
+    role: 'Solo Engineer & Designer',
+    timeline: 'Shipped · 2026',
+    metrics: ['60fps · 1,080 particles', '2 serverless APIs', '0 UI libraries'],
+    placeholderNote: 'Live at homepage-three-lovat-33.vercel.app · Open source on GitHub',
+    repoUrl: 'https://github.com/Siddharth29107/homepage',
+    liveUrl: 'https://homepage-three-lovat-33.vercel.app/',
+    href: 'https://github.com/Siddharth29107/homepage',
   },
   {
     id: 'project-02',

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
-import { DooArrowUpRight, DooClose } from '../DooIcons';
+import { DooArrowUpRight, DooClose, DooGitHub } from '../DooIcons';
 
 let cachedFilmGrainUrl = null;
 
@@ -105,13 +105,19 @@ function GrainyHorizonBackdrop({ grainUrl, variant = 'card' }) {
   );
 }
 
-/** Exact minimal card face matching Image 2 (monogram top-left, 2-line caption bottom-left, vertical title right) */
+/** Exact minimal card face matching Image 2 (monogram top-left, optional LIVE pill top-right, 2-line caption bottom-left, vertical title right) */
 function SlabCardFace({ project, headingTag = 'h3' }) {
   const TitleTag = headingTag;
   return (
     <div className="proj-slab__content">
       <div className="proj-slab__top">
         <CardMonogram />
+        {project.isLive && (
+          <span className="proj-slab__live-badge">
+            <span className="proj-card__dot" aria-hidden="true" />
+            <span>LIVE</span>
+          </span>
+        )}
       </div>
 
       <div className="proj-slab__bottom">
@@ -656,6 +662,34 @@ export function FloatingProjectShowcase({
                       {activeProject.summary}
                     </p>
 
+                    {(activeProject.liveUrl || activeProject.repoUrl) && (
+                      <div className="proj-fullpage__hero-actions" data-proj-reveal>
+                        {activeProject.liveUrl && (
+                          <a
+                            href={activeProject.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="proj-fullpage__btn proj-fullpage__btn--primary"
+                          >
+                            <span>Live build</span>
+                            <DooArrowUpRight size={15} />
+                          </a>
+                        )}
+                        {activeProject.repoUrl && (
+                          <a
+                            href={activeProject.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="proj-fullpage__btn"
+                          >
+                            <DooGitHub size={16} />
+                            <span>Source on GitHub</span>
+                            <DooArrowUpRight size={15} />
+                          </a>
+                        )}
+                      </div>
+                    )}
+
                     <dl className="proj-fullpage__specs" data-proj-reveal>
                       <div>
                         <dt>Role</dt>
@@ -680,12 +714,23 @@ export function FloatingProjectShowcase({
                   <div className="proj-fullpage__canvas-card" data-proj-reveal>
                     <GrainyHorizonBackdrop grainUrl={grainUrl} variant="showcase" />
                     <div className="proj-fullpage__canvas-overlay">
-                      <span className="proj-fullpage__canvas-index">
-                        {activeProject.index}
-                      </span>
+                      <div className="proj-fullpage__canvas-top">
+                        <span className="proj-fullpage__canvas-index">
+                          {activeProject.index}
+                        </span>
+                        {Array.isArray(activeProject.metrics) && activeProject.metrics.length > 0 && (
+                          <div className="proj-fullpage__metrics">
+                            {activeProject.metrics.map((m) => (
+                              <span key={m} className="proj-fullpage__metric-pill">
+                                {m}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                       <div className="proj-fullpage__canvas-meta">
                         <span className="proj-fullpage__canvas-title">
-                          {activeProject.shortTitle} · Preview Stage
+                          {activeProject.shortTitle} · {activeProject.isLive ? 'Production Architecture' : 'Preview Stage'}
                         </span>
                         <span className="proj-fullpage__canvas-note">
                           {activeProject.placeholderNote}
@@ -738,6 +783,19 @@ export function FloatingProjectShowcase({
                         <span className="proj-fullpage__btn proj-fullpage__btn--muted">
                           Live preview coming soon
                         </span>
+                      )}
+
+                      {activeProject.repoUrl && (
+                        <a
+                          href={activeProject.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="proj-fullpage__btn"
+                        >
+                          <DooGitHub size={16} />
+                          <span>View GitHub repo</span>
+                          <DooArrowUpRight size={15} />
+                        </a>
                       )}
 
                       <button

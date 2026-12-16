@@ -27,7 +27,7 @@ import {
  * - Syncs automatically every 30s with your ListenBrainz -> Apple Music account (100% free, no API key).
  * - Resolves official Apple Music HD cover art & playable 30s `.m4a` audio preview.
  */
-export function AppleMusicVinylCard() {
+export function AppleMusicVinylCard({ onTrackChange } = {}) {
   const [track, setTrack] = useState(
     () => loadCachedTrack() || PROFILE.appleMusic.fallbackTrack
   );
@@ -104,6 +104,11 @@ export function AppleMusicVinylCard() {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [refreshTrack]);
+
+  // Share live synced track with parent (e.g., Right Now ledger in About me)
+  useEffect(() => {
+    onTrackChange?.(track);
+  }, [track, onTrackChange]);
 
   // Keep HTML5 <audio> element synced with current track's previewUrl
   useEffect(() => {
