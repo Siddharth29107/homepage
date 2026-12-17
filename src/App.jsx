@@ -217,7 +217,7 @@ export default function App() {
             stagger: 0.02,
             ease: 'power2.out',
           })
-          // 2. Full-bleed motion-blurred lavender emerges cleanly
+          // 2. Full-bleed grainy lavender horizon emerges cleanly behind the name
           .from(
             orchidLayerRef.current,
             {
@@ -226,47 +226,60 @@ export default function App() {
               duration: 0.72,
               ease: 'power3.out',
             },
-            0.06
+            0.04
           )
-          // 3. ReactBits SplitText headline staggers crisply char-by-char
+          // 3. Name ("Siddharth" -> "Kaushal") appears FIRST, staggered crisply char-by-char
           .from(
-            '.hero__title .rb-split-char',
+            '.hero__line--first .rb-split-char, .hero__line--second .rb-split-char',
             {
               y: 42,
               opacity: 0,
               rotateX: -28,
-              duration: 0.52,
-              stagger: 0.018,
+              duration: 0.5,
+              stagger: 0.02,
               ease: 'expo.out',
               clearProps: 'transform,opacity',
             },
-            0.16
+            0.1
           )
-          // 4. Tight, punchy emphasis beat on the headline as the lavender blur blooms
+          // 4. Brief stagger beat after the name lands, then "developer." (cycling role) rolls in
+          .from(
+            '.hero__line--accent .rb-split-char',
+            {
+              y: 38,
+              opacity: 0,
+              rotateX: -32,
+              duration: 0.48,
+              stagger: 0.022,
+              ease: 'expo.out',
+              clearProps: 'transform,opacity',
+            },
+            0.76
+          )
           .fromTo(
             '.orchid-blur-word__smear',
             { opacity: 0, scaleX: 0.86 },
             {
               opacity: 0.94,
               scaleX: 1.24,
-              duration: 0.42,
+              duration: 0.44,
               ease: 'power2.out',
               clearProps: 'transform',
             },
-            0.48
+            0.84
           )
-          // 5. Supporting elements enter right after a crisp ~160ms emphasis beat (no sluggish wait!)
+          // 5. Then the rest of the hero (meta, nav controls, music card, CTA, socials) staggers in
           .from(
             '[data-hero-after-stall]',
             {
               y: 14,
               opacity: 0,
               duration: 0.46,
-              stagger: 0.045,
+              stagger: 0.055,
               ease: 'power3.out',
               clearProps: 'transform,opacity',
             },
-            0.94
+            1.24
           );
 
         // 3D Scroll Parallax on Hero layers

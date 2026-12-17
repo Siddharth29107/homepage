@@ -69,7 +69,7 @@ export function MorphingRoleWord() {
     const startDelay = window.setTimeout(() => {
       triggerNext();
       intervalId = window.setInterval(triggerNext, 2250);
-    }, 2150);
+    }, 2650);
 
     return () => {
       window.clearTimeout(startDelay);
